@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../repositories/auth_repository.dart';
 import '../core/theme.dart';
 import '../presentation/widgets/animated_widgets.dart';
+import '../core/l10n.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -31,7 +32,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     if (username.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter username and password')),
+        const SnackBar(content: LText('Please enter username and password')),
       );
       return;
     }
@@ -43,11 +44,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
       Navigator.pushReplacementNamed(context, '/dashboard', arguments: user.username);
     } on AuthException catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message)),
+        SnackBar(content: LText(e.message)),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Registration failed. Please try again.')),
+        const SnackBar(content: LText('Registration failed. Please try again.')),
       );
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -87,7 +88,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                       ).animate().scale(duration: 600.ms, curve: Curves.elasticOut),
                       const SizedBox(height: 24),
-                      Text(
+                      LText(
                         'Create Account',
                         style: theme.textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.bold,
@@ -96,7 +97,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         textAlign: TextAlign.center,
                       ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.3, end: 0),
                       const SizedBox(height: 8),
-                      Text(
+                      LText(
                         'Join the automotive dashboard community',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurface.withOpacity(0.7),
@@ -108,7 +109,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         controller: _usernameController,
                         textInputAction: TextInputAction.next,
                         decoration: InputDecoration(
-                          labelText: 'Username',
+                          labelText: tr('Username'),
                           prefixIcon: Icon(
                             Icons.person_outline,
                             color: theme.colorScheme.primary,
@@ -126,7 +127,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         obscureText: _obscure,
                         onSubmitted: (_) => _register(),
                         decoration: InputDecoration(
-                          labelText: 'Password',
+                          labelText: tr('Password'),
                           prefixIcon: Icon(
                             Icons.lock_outline,
                             color: theme.colorScheme.primary,
@@ -165,7 +166,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                       ),
                                     ),
                                     const SizedBox(width: 12),
-                                    const Text('Creating account...'),
+                                    const LText('Creating account...'),
                                   ],
                                 )
                               : const Row(
@@ -173,7 +174,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   children: [
                                     Icon(Icons.app_registration),
                                     SizedBox(width: 8),
-                                    Text('Create Account'),
+                                    LText('Create Account'),
                                   ],
                                 ),
                         ),
@@ -188,7 +189,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         style: TextButton.styleFrom(
                           foregroundColor: theme.colorScheme.primary,
                         ),
-                        child: const Text('Already have an account? Sign in'),
+                        child: const LText('Already have an account? Sign in'),
                       ).animate().fadeIn(delay: 1200.ms),
                     ],
                   ),

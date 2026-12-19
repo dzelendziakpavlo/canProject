@@ -8,6 +8,7 @@ import '../../domain/models/can_session.dart';
 import '../../domain/models/can_session_event.dart';
 import '../../domain/source/can_frame_source.dart';
 import '../../domain/source/replay_can_source.dart';
+import '../../core/l10n.dart';
 
 class ReplayScreen extends StatefulWidget {
   const ReplayScreen({super.key, required this.session});
@@ -106,7 +107,7 @@ class _ReplayScreenState extends State<ReplayScreen> {
       appBar: AppBar(
         backgroundColor: AppTheme.darkSurface,
         foregroundColor: AppTheme.textPrimary,
-        title: Text('Replay: ${widget.session.name}'),
+        title: LText('Replay: ${widget.session.name}'),
       ),
       body: Column(
         children: [
@@ -135,26 +136,26 @@ class _ReplayScreenState extends State<ReplayScreen> {
                 color: AppTheme.primaryAmber,
               ),
               IconButton(
-                tooltip: 'Restart',
+                tooltip: tr('Restart'),
                 onPressed: () => _seek(0),
                 icon: const Icon(Icons.restart_alt),
                 color: AppTheme.textSecondary,
               ),
               const SizedBox(width: 8),
-              const Text('Speed', style: TextStyle(color: AppTheme.textSecondary)),
+              const LText('Speed', style: TextStyle(color: AppTheme.textSecondary)),
               const SizedBox(width: 8),
               DropdownButton<double>(
                 value: _speed,
                 dropdownColor: AppTheme.darkContainer,
                 items: const [0.25, 0.5, 1.0, 2.0, 4.0, 8.0]
-                    .map((value) => DropdownMenuItem(value: value, child: Text('${value}x')))
+                    .map((value) => DropdownMenuItem(value: value, child: LText('${value}x')))
                     .toList(),
                 onChanged: (value) {
                   if (value != null) _setSpeed(value);
                 },
               ),
               const Spacer(),
-              Text('${_frames.length} shown', style: const TextStyle(color: AppTheme.textMuted, fontSize: 12)),
+              LText('${_frames.length} shown', style: const TextStyle(color: AppTheme.textMuted, fontSize: 12)),
             ],
           ),
           Slider(
@@ -165,8 +166,8 @@ class _ReplayScreenState extends State<ReplayScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(_formatDuration(_source.elapsed), style: const TextStyle(color: AppTheme.textMuted, fontSize: 11)),
-              Text(_formatDuration(_source.duration), style: const TextStyle(color: AppTheme.textMuted, fontSize: 11)),
+              LText(_formatDuration(_source.elapsed), style: const TextStyle(color: AppTheme.textMuted, fontSize: 11)),
+              LText(_formatDuration(_source.duration), style: const TextStyle(color: AppTheme.textMuted, fontSize: 11)),
             ],
           ),
         ],
@@ -179,7 +180,7 @@ class _ReplayScreenState extends State<ReplayScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       color: AppTheme.primaryAmber.withValues(alpha: 0.12),
-      child: Text(
+      child: LText(
         '${event.message}: ${event.explanation ?? ''} ${event.recommendation ?? ''}',
         style: const TextStyle(color: AppTheme.primaryAmber, fontSize: 12),
       ),
@@ -203,17 +204,17 @@ class _ReplayScreenState extends State<ReplayScreen> {
             children: [
               const Icon(Icons.flag, color: AppTheme.primaryAmber, size: 16),
               const SizedBox(width: 6),
-              const Text('Diagnostic markers', style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
+              const LText('Diagnostic markers', style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
               const Spacer(),
               DropdownButton<DiagnosticSeverity?>(
                 value: _eventFilter,
                 isDense: true,
                 dropdownColor: AppTheme.darkContainer,
-                hint: const Text('All', style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+                hint: const LText('All', style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                 items: [
-                  const DropdownMenuItem<DiagnosticSeverity?>(value: null, child: Text('All')),
+                  const DropdownMenuItem<DiagnosticSeverity?>(value: null, child: LText('All')),
                   ...DiagnosticSeverity.values.map(
-                    (severity) => DropdownMenuItem(value: severity, child: Text(severity.name)),
+                    (severity) => DropdownMenuItem(value: severity, child: LText(severity.name)),
                   ),
                 ],
                 onChanged: (value) => setState(() => _eventFilter = value),
@@ -222,7 +223,7 @@ class _ReplayScreenState extends State<ReplayScreen> {
           ),
           Expanded(
             child: events.isEmpty
-                ? const Center(child: Text('No markers for this filter', style: TextStyle(color: AppTheme.textMuted, fontSize: 12)))
+                ? const Center(child: LText('No markers for this filter', style: TextStyle(color: AppTheme.textMuted, fontSize: 12)))
                 : ListView.builder(
                     scrollDirection: Axis.horizontal,
                     itemCount: events.length,
@@ -232,7 +233,7 @@ class _ReplayScreenState extends State<ReplayScreen> {
                         padding: const EdgeInsets.only(right: 8),
                         child: ActionChip(
                           avatar: Icon(Icons.flag, size: 15, color: _diagnosticColor(event.diagnosticSeverity)),
-                          label: Text(event.message),
+                          label: LText(event.message),
                           onPressed: () => _jumpToEvent(event),
                         ),
                       );
@@ -260,7 +261,7 @@ class _ReplayScreenState extends State<ReplayScreen> {
   Widget _buildFrameList() {
     if (_frames.isEmpty) {
       return const Center(
-        child: Text('Press Play to start replay', style: TextStyle(color: AppTheme.textMuted)),
+        child: LText('Press Play to start replay', style: TextStyle(color: AppTheme.textMuted)),
       );
     }
     return ListView.builder(
@@ -272,9 +273,9 @@ class _ReplayScreenState extends State<ReplayScreen> {
         return ListTile(
           dense: true,
           leading: Icon(frame.isCorrupted ? Icons.error : Icons.memory, color: frame.isCorrupted ? AppTheme.accentRed : AppTheme.accentGreen),
-          title: Text('${frame.idHex}  DLC ${frame.dlc}', style: const TextStyle(color: AppTheme.textPrimary, fontFamily: 'monospace')),
-          subtitle: Text(frame.dataHex.isEmpty ? '-' : frame.dataHex, style: const TextStyle(color: AppTheme.textSecondary, fontFamily: 'monospace')),
-          trailing: Text(frame.status, style: const TextStyle(color: AppTheme.textMuted, fontSize: 11)),
+          title: LText('${frame.idHex}  DLC ${frame.dlc}', style: const TextStyle(color: AppTheme.textPrimary, fontFamily: 'monospace')),
+          subtitle: LText(frame.dataHex.isEmpty ? '-' : frame.dataHex, style: const TextStyle(color: AppTheme.textSecondary, fontFamily: 'monospace')),
+          trailing: LText(frame.status, style: const TextStyle(color: AppTheme.textMuted, fontSize: 11)),
         );
       },
     );

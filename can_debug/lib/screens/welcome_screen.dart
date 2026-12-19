@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 import '../core/theme.dart';
 import '../presentation/widgets/animated_widgets.dart';
+import '../core/l10n.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -45,7 +46,7 @@ class WelcomeScreen extends StatelessWidget {
                       ),
                     ).animate().fadeIn(duration: 600.ms).scale(begin: const Offset(0.6, 0.6), curve: Curves.elasticOut),
                     const SizedBox(height: 24),
-                    Text(
+                    LText(
                       'CAN Debug Pro',
                       style: theme.textTheme.displaySmall?.copyWith(
                         fontWeight: FontWeight.bold,
@@ -54,7 +55,7 @@ class WelcomeScreen extends StatelessWidget {
                       textAlign: TextAlign.center,
                     ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.3, end: 0),
                     const SizedBox(height: 12),
-                    Text(
+                    LText(
                       'Professional automotive CAN bus monitoring, analytics and diagnostics — fast, visual, and insightful.',
                       style: theme.textTheme.bodyLarge?.copyWith(color: AppTheme.textSecondary, height: 1.4),
                       textAlign: TextAlign.center,
@@ -68,7 +69,7 @@ class WelcomeScreen extends StatelessWidget {
                         child: const Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text('Next'),
+                            LText('Next'),
                             SizedBox(width: 8),
                             Icon(Icons.arrow_forward),
                           ],

@@ -6,6 +6,7 @@ import '../../domain/services/can_session_service.dart';
 import '../../core/theme.dart';
 import 'session_analytics_detail_screen.dart';
 import '../widgets/animated_widgets.dart';
+import '../../core/l10n.dart';
 
 /// Analytics Extension screen для перегляду збережених сесій та розширеної аналітики
 class AnalyticsExtensionScreen extends StatefulWidget {
@@ -54,7 +55,7 @@ class _AnalyticsExtensionScreenState extends State<AnalyticsExtensionScreen> {
               ),
             ),
             const SizedBox(width: 12),
-            const Text('Analytics Extension'),
+            const LText('Analytics Extension'),
           ],
         ),
         backgroundColor: AppTheme.darkSurface,
@@ -64,7 +65,7 @@ class _AnalyticsExtensionScreenState extends State<AnalyticsExtensionScreen> {
           AnimatedIconButton(
             icon: Icons.delete_sweep,
             onPressed: _showClearAllDialog,
-            tooltip: 'Clear All Sessions',
+            tooltip: tr('Clear All Sessions'),
             color: AppTheme.accentRed,
           ),
           const SizedBox(width: 8),
@@ -101,7 +102,7 @@ class _AnalyticsExtensionScreenState extends State<AnalyticsExtensionScreen> {
             ),
           ).animate().scale(duration: 1.seconds, curve: Curves.elasticOut),
           const SizedBox(height: 24),
-          const Text(
+          const LText(
             'Loading Analytics...',
             style: TextStyle(
               fontSize: 16,
@@ -147,7 +148,7 @@ class _AnalyticsExtensionScreenState extends State<AnalyticsExtensionScreen> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Text(
+                LText(
                   'Saved Sessions (${sessions.length})',
                   style: const TextStyle(
                     fontSize: 18,
@@ -157,7 +158,7 @@ class _AnalyticsExtensionScreenState extends State<AnalyticsExtensionScreen> {
                 ),
                 const Spacer(),
                 if (sessions.isNotEmpty)
-                  Text(
+                  LText(
                     'Latest: ${sessions.first.startTime.day}/${sessions.first.startTime.month}',
                     style: const TextStyle(
                       color: AppTheme.textSecondary,
@@ -205,7 +206,7 @@ class _AnalyticsExtensionScreenState extends State<AnalyticsExtensionScreen> {
               ),
             ).animate().scale(duration: 800.ms, curve: Curves.elasticOut),
             const SizedBox(height: 32),
-            const Text(
+            const LText(
               'No Sessions Yet',
               style: TextStyle(
                 fontSize: 24,
@@ -214,7 +215,7 @@ class _AnalyticsExtensionScreenState extends State<AnalyticsExtensionScreen> {
               ),
             ).animate(delay: 400.ms).fadeIn().slideY(begin: 0.3, end: 0),
             const SizedBox(height: 16),
-            const Text(
+            const LText(
               'Start monitoring CAN frames to create your first session.\nSessions are automatically saved when you stop the monitor.',
               style: TextStyle(
                 fontSize: 16,
@@ -231,7 +232,7 @@ class _AnalyticsExtensionScreenState extends State<AnalyticsExtensionScreen> {
                 children: [
                   Icon(Icons.monitor),
                   SizedBox(width: 8),
-                  Text('Go to Monitor'),
+                  LText('Go to Monitor'),
                 ],
               ),
             ).animate(delay: 800.ms).fadeIn().scale(begin: const Offset(0.8, 0.8)),
@@ -278,7 +279,7 @@ class _AnalyticsExtensionScreenState extends State<AnalyticsExtensionScreen> {
                   ),
                 ),
                 const SizedBox(width: 16),
-                const Text(
+                const LText(
                   'Overall Analytics',
                   style: TextStyle(
                     fontSize: 20,
@@ -359,7 +360,7 @@ class _AnalyticsExtensionScreenState extends State<AnalyticsExtensionScreen> {
             child: Icon(icon, color: color, size: 20),
           ),
           const SizedBox(height: 8),
-          Text(
+          LText(
             value,
             style: TextStyle(
               fontSize: 18,
@@ -369,7 +370,7 @@ class _AnalyticsExtensionScreenState extends State<AnalyticsExtensionScreen> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 4),
-          Text(
+          LText(
             label,
             style: const TextStyle(
               fontSize: 11,
@@ -402,7 +403,7 @@ class _AnalyticsExtensionScreenState extends State<AnalyticsExtensionScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Center(
-                  child: Text(
+                  child: LText(
                     (index + 1).toString(),
                     style: const TextStyle(
                       color: Colors.white,
@@ -420,7 +421,7 @@ class _AnalyticsExtensionScreenState extends State<AnalyticsExtensionScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    LText(
                       session.name,
                       style: const TextStyle(
                         fontSize: 16,
@@ -429,7 +430,7 @@ class _AnalyticsExtensionScreenState extends State<AnalyticsExtensionScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    LText(
                       '${session.formattedDuration} • ${_formatNumber(session.totalFrames)} frames',
                       style: const TextStyle(
                         fontSize: 12,
@@ -437,7 +438,7 @@ class _AnalyticsExtensionScreenState extends State<AnalyticsExtensionScreen> {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    LText(
                       _formatDateTime(session.startTime),
                       style: const TextStyle(
                         fontSize: 11,
@@ -459,7 +460,7 @@ class _AnalyticsExtensionScreenState extends State<AnalyticsExtensionScreen> {
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: _getSeverityColor(session.severity).withOpacity(0.3)),
                     ),
-                    child: Text(
+                    child: LText(
                       session.severity.displayName,
                       style: TextStyle(
                         fontSize: 10,
@@ -469,7 +470,7 @@ class _AnalyticsExtensionScreenState extends State<AnalyticsExtensionScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  LText(
                     '${session.errorRate.toStringAsFixed(1)}%',
                     style: TextStyle(
                       fontSize: 14,
@@ -525,20 +526,20 @@ class _AnalyticsExtensionScreenState extends State<AnalyticsExtensionScreen> {
               ),
             ),
             const SizedBox(width: 12),
-            const Text(
+            const LText(
               'Clear All Sessions',
               style: TextStyle(color: AppTheme.textPrimary),
             ),
           ],
         ),
-        content: const Text(
+        content: const LText(
           'Are you sure you want to delete all saved sessions? This action cannot be undone.',
           style: TextStyle(color: AppTheme.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const LText('Cancel'),
           ),
           AnimatedButton(
             onPressed: () async {
@@ -547,13 +548,13 @@ class _AnalyticsExtensionScreenState extends State<AnalyticsExtensionScreen> {
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('All sessions cleared'),
+                    content: LText('All sessions cleared'),
                     backgroundColor: AppTheme.accentRed,
                   ),
                 );
               }
             },
-            child: const Text('Clear All'),
+            child: const LText('Clear All'),
           ),
         ],
       ),

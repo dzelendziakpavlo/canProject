@@ -382,27 +382,67 @@ class TelemetryDiagnostics {
             previous.isErrorPassive ||
             previous.isErrorWarning ||
             wasOverflow);
+    final busDelta = deltas['busErrorDelta'] ?? 0;
+    final rxLoss =
+        (deltas['rxOverrunDelta'] ?? 0) + (deltas['rxMissedDelta'] ?? 0);
+    final enteredPassive = current.isErrorPassive && !previous.isErrorPassive;
+    final enteredWarning = current.isErrorWarning &&
+        !previous.isErrorWarning &&
+        !previous.isErrorPassive;
+    final countersFalling = busDelta == 0 &&
+        rxLoss == 0 &&
+        current.busState == previous.busState &&
+        current.txErrorCounter <= previous.txErrorCounter &&
+        current.rxErrorCounter <= previous.rxErrorCounter;
+    final String message;
+    final DiagnosticSeverity severity;
+    var cause = DiagnosticCause.unknown;
+    String? explanation;
+    if (current.isBusOff) {
+      message = 'TWAI controller is bus-off';
+      severity = DiagnosticSeverity.critical;
+      cause = DiagnosticCause.busOff;
+    } else if (current.isRecovering) {
+      message = 'TWAI controller is recovering from bus-off';
+      severity = DiagnosticSeverity.warning;
+      cause = DiagnosticCause.busOff;
+    } else if (cleared) {
+      message = 'TWAI fault state cleared; historical counters retained';
+      severity = DiagnosticSeverity.info;
+    } else if (enteredPassive) {
+      message = 'Controller entered error-passive (TEC or REC > 127)';
+      severity = DiagnosticSeverity.error;
+    } else if (enteredWarning) {
+      message = 'Error counters above warning limit (TEC or REC > 96)';
+      severity = DiagnosticSeverity.warning;
+    } else if (rxLoss > 0) {
+      message = 'Receiver lost frames (RX missed / overrun)';
+      severity = DiagnosticSeverity.warning;
+      cause = DiagnosticCause.rxOverflow;
+    } else if (busDelta > 0) {
+      message = 'Bus errors increased by $busDelta';
+      severity = DiagnosticSeverity.warning;
+      explanation =
+          'Telemetry confirms counters and controller state only. No CAN ID or CRC/ACK/Stuff/Form/Bit subtype is reported.';
+    } else if (countersFalling) {
+      message = 'Error counters decreasing; no new bus errors';
+      severity = DiagnosticSeverity.info;
+    } else {
+      message = 'TWAI counter/state change (protocol error subtype unavailable)';
+      severity = DiagnosticSeverity.warning;
+      explanation =
+          'Telemetry confirms counters and controller state only. No CAN ID or CRC/ACK/Stuff/Form/Bit subtype is reported.';
+    }
     return _remember([
       CanSessionEvent.create(
         type: CanSessionEventType.diagnostic,
-        message: cleared
-            ? 'TWAI fault state cleared; historical counters retained'
-            : 'TWAI counter/state change (protocol error subtype unavailable)',
+        message: message,
         timestamp: current.timestamp,
         sourceName: sourceName,
         evidence: DiagnosticEvidence.telemetry,
-        diagnosticSeverity: current.isBusOff
-            ? DiagnosticSeverity.critical
-            : cleared
-            ? DiagnosticSeverity.info
-            : DiagnosticSeverity.warning,
-        diagnosticCause: current.isBusOff
-            ? DiagnosticCause.busOff
-            : _rxOverflowActive
-            ? DiagnosticCause.rxOverflow
-            : DiagnosticCause.unknown,
-        explanation:
-            'Telemetry confirms counters and controller state only. No CAN ID or CRC/ACK/Stuff/Form/Bit subtype is reported.',
+        diagnosticSeverity: severity,
+        diagnosticCause: cause,
+        explanation: explanation,
         data: {
           ...deltas,
           'component': 'can_bus_diagnostics',

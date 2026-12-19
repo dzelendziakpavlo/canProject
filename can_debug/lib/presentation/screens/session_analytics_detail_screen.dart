@@ -19,6 +19,7 @@ import '../widgets/session_analytics_widgets.dart';
 import '../widgets/professional_charts.dart';
 import '../widgets/hardware_session_analytics.dart';
 import 'replay_screen.dart';
+import '../../core/l10n.dart';
 
 class SessionAnalyticsDetailScreen extends StatefulWidget {
   final CanSession session;
@@ -147,7 +148,7 @@ class _SessionAnalyticsDetailScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: LText(
             destination == null
                 ? 'Export cancelled'
                 : '${session.frames.length} frames, ${session.statsSnapshots.length} telemetry, '
@@ -159,7 +160,7 @@ class _SessionAnalyticsDetailScreenState
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Export failed: $e')));
+        ).showSnackBar(SnackBar(content: LText('Export failed: $e')));
       }
     } finally {
       if (mounted) setState(() => _exporting = false);
@@ -170,13 +171,13 @@ class _SessionAnalyticsDetailScreenState
   Widget build(BuildContext context) {
     if (_loading || _loadError != null) {
       return Scaffold(
-        appBar: AppBar(title: Text('Session: ${_session.name}')),
+        appBar: AppBar(title: LText('Session: ${_session.name}')),
         body: Center(
           child: _loading
               ? const CircularProgressIndicator()
               : Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Text('Could not read stored session: $_loadError'),
+                  child: LText('Could not read stored session: $_loadError'),
                 ),
         ),
       );
@@ -187,7 +188,7 @@ class _SessionAnalyticsDetailScreenState
       backgroundColor: AppTheme.darkBackground,
       appBar: AppBar(
         backgroundColor: AppTheme.darkSurface,
-        title: Text('Session: ${session.name}'),
+        title: LText('Session: ${session.name}'),
         foregroundColor: AppTheme.textPrimary,
       ),
       body: SingleChildScrollView(
@@ -199,15 +200,11 @@ class _SessionAnalyticsDetailScreenState
             const SizedBox(height: 12),
             _buildSummaryPanel(_summary),
             const SizedBox(height: 12),
-            Text(
-              'Session ${session.id} ? ${session.startTime.toIso8601String()} ? '
-              '${session.endTime?.toIso8601String() ?? 'ongoing'}\n'
-              'Hardware charts use stored TWAI telemetry and diagnostic events. Frame charts use stored frame evidence only. '
-              'Legacy snapshots may contain only the last 100 frames or synthetic telemetry markers; missing history cannot be recovered.\n'
-              'Stored frame classifications: ${_originDescription()}\n'
-              'CSV/JSON export includes all persisted records, regardless of chart filters. '
-              '${session.captureMetadata['interrupted'] == true ? 'INTERRUPTED: final in-memory tail is unknown. ' : ''}'
-              '${session.captureMetadata['storage'] == 'sqlite' ? 'SQLite committed: ${session.captureMetadata['committedFrames']} frames, ${session.captureMetadata['committedStats']} stats, ${session.captureMetadata['committedEvents']} events.' : 'Legacy snapshot: ${session.frames.length} stored / ${session.totalFrames} counted frames.'}',
+            LText(
+              '${tr('Session')} ${session.id} · ${session.startTime.toIso8601String()} – '
+              '${session.endTime?.toIso8601String() ?? tr('ongoing')} · '
+              '${tr(session.captureMetadata['storage'] == 'sqlite' ? 'SQLite committed: ${session.captureMetadata['committedFrames']} frames, ${session.captureMetadata['committedStats']} stats, ${session.captureMetadata['committedEvents']} events.' : 'Legacy snapshot: ${session.frames.length} stored / ${session.totalFrames} counted frames.')}'
+              '${session.captureMetadata['interrupted'] == true ? ' ${tr('INTERRUPTED: final in-memory tail is unknown.')}' : ''}',
               style: const TextStyle(
                 color: AppTheme.textSecondary,
                 fontSize: 12,
@@ -226,7 +223,7 @@ class _SessionAnalyticsDetailScreenState
             if (_data.hardware == null ||
                 _data.errorStats.values.any((n) => n > 0)) ...[
               if (_data.hardware != null)
-                const Text(
+                const LText(
                   'Stored frame classifications (separate from controller telemetry)',
                 ),
               // Row 1: Pie + Error Over Time
@@ -314,7 +311,7 @@ class _SessionAnalyticsDetailScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                LText(
                   summary.sessionName,
                   style: const TextStyle(
                     color: AppTheme.textPrimary,
@@ -322,7 +319,7 @@ class _SessionAnalyticsDetailScreenState
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                LText(
                   '${summary.duration.toString().split('.').first} • ${summary.totalFrames} frames • ${summary.errorRate.toStringAsFixed(1)}% errors',
                   style: const TextStyle(
                     color: AppTheme.textSecondary,
@@ -356,7 +353,7 @@ class _SessionAnalyticsDetailScreenState
                       ).withValues(alpha: 0.3),
                     ),
                   ),
-                  child: Text(
+                  child: LText(
                     summary.severity.displayName,
                     style: TextStyle(
                       color: _getSeverityColor(summary.severity),
@@ -390,7 +387,7 @@ class _SessionAnalyticsDetailScreenState
                     );
                   },
                   icon: const Icon(Icons.filter_list),
-                  label: const Text('Filters'),
+                  label: const LText('Filters'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryOrange,
                   ),
@@ -398,17 +395,17 @@ class _SessionAnalyticsDetailScreenState
                 ElevatedButton.icon(
                   onPressed: _exporting ? null : _exportCsv,
                   icon: const Icon(Icons.file_download),
-                  label: const Text('Export CSV'),
+                  label: const LText('Export CSV'),
                 ),
                 ElevatedButton.icon(
                   onPressed: _exporting ? null : _exportJson,
                   icon: const Icon(Icons.data_object),
-                  label: const Text('Export JSON'),
+                  label: const LText('Export JSON'),
                 ),
                 ElevatedButton.icon(
                   onPressed: _exporting ? null : _exportPdf,
                   icon: const Icon(Icons.picture_as_pdf),
-                  label: const Text('Export PDF'),
+                  label: const LText('Export PDF'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.accentGreen,
                   ),
@@ -416,12 +413,12 @@ class _SessionAnalyticsDetailScreenState
                 ElevatedButton.icon(
                   onPressed: _importSession,
                   icon: const Icon(Icons.upload_file),
-                  label: const Text('Import'),
+                  label: const LText('Import'),
                 ),
                 ElevatedButton.icon(
                   onPressed: _openComparePicker,
                   icon: const Icon(Icons.compare_arrows),
-                  label: Text(_isComparing ? 'Comparing' : 'Compare'),
+                  label: LText(_isComparing ? 'Comparing' : 'Compare'),
                 ),
                 ElevatedButton.icon(
                   onPressed: _summary.hasReplayableData
@@ -432,7 +429,7 @@ class _SessionAnalyticsDetailScreenState
                         )
                       : null,
                   icon: const Icon(Icons.play_circle_outline),
-                  label: const Text('Replay'),
+                  label: const LText('Replay'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryAmber,
                   ),
@@ -467,7 +464,7 @@ class _SessionAnalyticsDetailScreenState
                 size: 20,
               ),
               const SizedBox(width: 8),
-              const Text(
+              const LText(
                 'Session Summary',
                 style: TextStyle(
                   color: AppTheme.textPrimary,
@@ -523,21 +520,21 @@ class _SessionAnalyticsDetailScreenState
             ],
           ),
           const SizedBox(height: 12),
-          Text(
+          LText(
             'Last frame: ${summary.lastFrameTimestamp?.toIso8601String() ?? 'n/a'}',
             style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
           ),
-          Text(
+          LText(
             'Last stats: ${summary.lastStatsTimestamp?.toIso8601String() ?? 'n/a'}',
             style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
           ),
-          Text(
+          LText(
             'Latest flags: busOff=${summary.latestIsBusOff}, recovering=${summary.latestIsRecovering}, passive=${summary.latestIsErrorPassive}, warning=${summary.latestIsErrorWarning}, noAck=${summary.latestIsNoAckMode}, speedMismatch=${summary.latestIsSpeedMismatchDemo}',
             style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
           ),
           if (summary.topCanIds.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const Text(
+            const LText(
               'Top CAN IDs',
               style: TextStyle(
                 color: AppTheme.textPrimary,
@@ -573,12 +570,12 @@ class _SessionAnalyticsDetailScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          LText(
             label,
             style: const TextStyle(color: AppTheme.textSecondary, fontSize: 11),
           ),
           const SizedBox(height: 4),
-          Text(
+          LText(
             value,
             style: const TextStyle(
               color: AppTheme.textPrimary,
@@ -600,7 +597,7 @@ class _SessionAnalyticsDetailScreenState
           color: AppTheme.primaryOrange.withValues(alpha: 0.3),
         ),
       ),
-      child: Text(
+      child: LText(
         text,
         style: const TextStyle(
           color: AppTheme.primaryOrange,
@@ -618,7 +615,7 @@ class _SessionAnalyticsDetailScreenState
         .toList();
     if (sessions.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No other sessions available to compare')),
+        const SnackBar(content: LText('No other sessions available to compare')),
       );
       return;
     }
@@ -630,8 +627,8 @@ class _SessionAnalyticsDetailScreenState
         children: sessions
             .map(
               (s) => ListTile(
-                title: Text(s.name),
-                subtitle: Text(
+                title: LText(s.name),
+                subtitle: LText(
                   '${s.formattedDuration} • ${s.totalFrames} frames • ${s.errorRate.toStringAsFixed(1)}%',
                 ),
                 onTap: () => Navigator.of(c).pop(s),
@@ -653,7 +650,7 @@ class _SessionAnalyticsDetailScreenState
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Comparison read failed: $e')));
+        ).showSnackBar(SnackBar(content: LText('Comparison read failed: $e')));
       }
       return;
     }
@@ -700,12 +697,12 @@ class _SessionAnalyticsDetailScreenState
       if (!mounted) return;
       if (importedCount > 0) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Imported $importedCount session(s)')),
+          SnackBar(content: LText('Imported $importedCount session(s)')),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('No valid sessions found in selected files'),
+            content: LText('No valid sessions found in selected files'),
           ),
         );
       }
@@ -713,7 +710,7 @@ class _SessionAnalyticsDetailScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Import failed: $e')));
+      ).showSnackBar(SnackBar(content: LText('Import failed: $e')));
     }
   }
 
@@ -739,12 +736,12 @@ class _SessionAnalyticsDetailScreenState
           : delta.toStringAsFixed(1);
       return Row(
         children: [
-          Expanded(child: Text(label)),
-          Text(a),
+          Expanded(child: LText(label)),
+          LText(a),
           const SizedBox(width: 12),
-          Text(b),
+          LText(b),
           const SizedBox(width: 12),
-          Text(deltaText),
+          LText(deltaText),
         ],
       );
     }
@@ -762,7 +759,7 @@ class _SessionAnalyticsDetailScreenState
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: LText(
                   'Comparing with: ${_compareSession!.name}',
                   style: const TextStyle(
                     color: AppTheme.textPrimary,
@@ -776,7 +773,7 @@ class _SessionAnalyticsDetailScreenState
                   _compareSession = null;
                   _compareData = null;
                 }),
-                child: const Text('Clear'),
+                child: const LText('Clear'),
               ),
             ],
           ),
@@ -784,13 +781,13 @@ class _SessionAnalyticsDetailScreenState
           // Summary metrics
           Row(
             children: [
-              Expanded(child: Text('Metric')),
+              Expanded(child: LText('Metric')),
               const SizedBox(width: 8),
-              Text('This'),
+              LText('This'),
               const SizedBox(width: 12),
-              Text('Other'),
+              LText('Other'),
               const SizedBox(width: 12),
-              Text('Δ'),
+              LText('Δ'),
             ],
           ),
           const Divider(),
@@ -836,7 +833,7 @@ class _SessionAnalyticsDetailScreenState
           ),
           if (comparison.idComparisons.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const Text(
+            const LText(
               'Changed CAN IDs',
               style: TextStyle(
                 color: AppTheme.textPrimary,
@@ -855,7 +852,7 @@ class _SessionAnalyticsDetailScreenState
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(
+                      child: LText(
                         entry.formattedId,
                         style: const TextStyle(
                           color: AppTheme.textSecondary,
@@ -863,17 +860,17 @@ class _SessionAnalyticsDetailScreenState
                         ),
                       ),
                     ),
-                    Text(
+                    LText(
                       '${entry.thisCount}',
                       style: const TextStyle(color: AppTheme.textSecondary),
                     ),
                     const SizedBox(width: 12),
-                    Text(
+                    LText(
                       '${entry.otherCount}',
                       style: const TextStyle(color: AppTheme.textSecondary),
                     ),
                     const SizedBox(width: 12),
-                    Text(
+                    LText(
                       deltaText,
                       style: TextStyle(
                         color: color,
@@ -911,7 +908,7 @@ class _SessionAnalyticsDetailScreenState
               Icon(Icons.lightbulb, color: AppTheme.primaryOrange),
               SizedBox(width: 8),
               Expanded(
-                child: Text(
+                child: LText(
                   'Recommendations',
                   style: TextStyle(
                     color: AppTheme.textPrimary,
@@ -934,7 +931,7 @@ class _SessionAnalyticsDetailScreenState
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
+                    child: LText(
                       r,
                       style: const TextStyle(color: AppTheme.textSecondary),
                     ),
@@ -971,7 +968,7 @@ class _SessionAnalyticsDetailScreenState
               Icon(Icons.warning_amber, color: AppTheme.primaryAmber),
               SizedBox(width: 8),
               Expanded(
-                child: Text(
+                child: LText(
                   'Diagnostic Events',
                   style: TextStyle(
                     color: AppTheme.textPrimary,
@@ -1004,12 +1001,12 @@ class _SessionAnalyticsDetailScreenState
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: LText(
                   event.message,
                   style: TextStyle(color: color, fontWeight: FontWeight.bold),
                 ),
               ),
-              Text(
+              LText(
                 event.diagnosticSeverity.name.toUpperCase(),
                 style: TextStyle(
                   color: color,
@@ -1020,20 +1017,20 @@ class _SessionAnalyticsDetailScreenState
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            '${event.timestamp.toIso8601String()} • cause: ${event.diagnosticCause.name} | evidence: ${event.evidence.name}',
+          LText(
+            '${event.timestamp.toIso8601String()} • ${tr('cause')}: ${tr(event.diagnosticCause.name)} | ${tr('evidence')}: ${tr(event.evidence.name)}',
             style: const TextStyle(color: AppTheme.textMuted, fontSize: 11),
           ),
           if (event.explanation != null) ...[
             const SizedBox(height: 6),
-            Text(
+            LText(
               event.explanation!,
               style: const TextStyle(color: AppTheme.textSecondary),
             ),
           ],
           if (event.recommendation != null) ...[
             const SizedBox(height: 4),
-            Text(
+            LText(
               'Action: ${event.recommendation}',
               style: const TextStyle(
                 color: AppTheme.textSecondary,
@@ -1092,7 +1089,7 @@ class _SessionAnalyticsDetailScreenState
                 ),
                 const SizedBox(width: 6),
                 Flexible(
-                  child: Text(
+                  child: LText(
                     '${_label(e.key)} • ${e.value}',
                     style: const TextStyle(color: AppTheme.textPrimary),
                   ),
@@ -1306,7 +1303,7 @@ class _FilterDialogState extends State<_FilterDialog> {
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(color: AppTheme.primaryOrange.withValues(alpha: 0.3)),
       ),
-      title: const Text(
+      title: const LText(
         'Filters',
         style: TextStyle(color: AppTheme.textPrimary),
       ),
@@ -1314,7 +1311,7 @@ class _FilterDialogState extends State<_FilterDialog> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            const LText(
               'Time range',
               style: TextStyle(color: AppTheme.textSecondary),
             ),
@@ -1343,7 +1340,7 @@ class _FilterDialogState extends State<_FilterDialog> {
                         );
                       }
                     },
-                    child: Text(
+                    child: LText(
                       _range == null
                           ? 'Select range'
                           : '${DateFormat('yyyy-MM-dd').format(_range!.start)} ? ${DateFormat('yyyy-MM-dd').format(_range!.end)}',
@@ -1353,13 +1350,13 @@ class _FilterDialogState extends State<_FilterDialog> {
                 const SizedBox(width: 8),
                 TextButton(
                   onPressed: () => setState(() => _range = null),
-                  child: const Text('Clear'),
+                  child: const LText('Clear'),
                 ),
               ],
             ),
             const SizedBox(height: 12),
 
-            const Text(
+            const LText(
               'CAN ID range',
               style: TextStyle(color: AppTheme.textSecondary),
             ),
@@ -1385,7 +1382,7 @@ class _FilterDialogState extends State<_FilterDialog> {
             ),
             const SizedBox(height: 12),
 
-            const Text(
+            const LText(
               'Error types',
               style: TextStyle(color: AppTheme.textSecondary),
             ),
@@ -1398,7 +1395,7 @@ class _FilterDialogState extends State<_FilterDialog> {
                     final label = t.toString().split('.').last;
                     final selected = _types.contains(t);
                     return FilterChip(
-                      label: Text(label),
+                      label: LText(label),
                       selected: selected,
                       onSelected: (v) =>
                           setState(() => v ? _types.add(t) : _types.remove(t)),
@@ -1408,7 +1405,7 @@ class _FilterDialogState extends State<_FilterDialog> {
             ),
             const SizedBox(height: 12),
 
-            const Text(
+            const LText(
               'Minimum severity',
               style: TextStyle(color: AppTheme.textSecondary),
             ),
@@ -1416,7 +1413,7 @@ class _FilterDialogState extends State<_FilterDialog> {
             DropdownButton<int>(
               value: _minSeverity,
               items: [1, 2, 3, 4, 5]
-                  .map((v) => DropdownMenuItem(value: v, child: Text('$v')))
+                  .map((v) => DropdownMenuItem(value: v, child: LText('$v')))
                   .toList(),
               onChanged: (v) {
                 if (v != null) setState(() => _minSeverity = v);
@@ -1428,7 +1425,7 @@ class _FilterDialogState extends State<_FilterDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const LText('Cancel'),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
@@ -1440,7 +1437,7 @@ class _FilterDialogState extends State<_FilterDialog> {
             widget.onApply(_range, minId, maxId, _types, _minSeverity);
             Navigator.of(context).pop();
           },
-          child: const Text('Apply'),
+          child: const LText('Apply'),
         ),
       ],
     );

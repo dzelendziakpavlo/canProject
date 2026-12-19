@@ -3,6 +3,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 import '../../domain/services/session_analytics.dart';
+import '../../core/l10n.dart';
 
 /// Saved hardware evidence only. Does not infer protocol subtypes from buserr.
 class HardwareSessionAnalyticsPanel extends StatelessWidget {
@@ -46,27 +47,15 @@ class HardwareSessionAnalyticsPanel extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        const LText(
           'Hardware session history',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 6),
-        const Text(
-          'CRC / Stuff / Form / ACK / Bit: N/A — no confirmed per-type counters in this capture. '
-          'buserr is an aggregate observation, not a classification of individual frames.',
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'Time: host receipt/observation UTC. Frame ID, error type and severity filters affect frames only. '
-          'Received rate is averaged over ${data.bucketSeconds} s buckets; it is not physical bus utilization.',
-          style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
         ),
         if (!data.frameHistoryComplete)
           const Padding(
             padding: EdgeInsets.only(top: 8),
-            child: Text(
-              'Incomplete frame history: only stored frames are plotted. Missing intervals are unknown, not zero. '
-              'The full USB recording may contain additional records.',
+            child: LText(
+              'Incomplete frame history: only stored frames are plotted.',
               style: TextStyle(color: AppTheme.primaryAmber),
             ),
           ),
@@ -124,14 +113,14 @@ class _HistoryChart extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+          LText(title, style: const TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 12,
             runSpacing: 4,
             children: [
               for (final s in series)
-                Text(
+                LText(
                   '${s.label}${s.points.any((p) => p.value != null) ? '' : ': N/A'}',
                   style: TextStyle(color: s.color, fontSize: 12),
                 ),
@@ -141,7 +130,7 @@ class _HistoryChart extends StatelessWidget {
           SizedBox(
             height: 200,
             child: !hasValues
-                ? const Center(child: Text('Not recorded / N/A'))
+                ? const Center(child: LText('Not recorded / N/A'))
                 : LineChart(
                     LineChartData(
                       minX: 0,
@@ -165,7 +154,7 @@ class _HistoryChart extends StatelessWidget {
                           sideTitles: SideTitles(
                             showTitles: true,
                             reservedSize: 42,
-                            getTitlesWidget: (value, meta) => Text(
+                            getTitlesWidget: (value, meta) => LText(
                               _number(value),
                               style: const TextStyle(fontSize: 9),
                             ),
@@ -176,7 +165,7 @@ class _HistoryChart extends StatelessWidget {
                             showTitles: true,
                             reservedSize: 25,
                             interval: math.max(1, maxX / 3),
-                            getTitlesWidget: (value, meta) => Text(
+                            getTitlesWidget: (value, meta) => LText(
                               '${_number(value)}s',
                               style: const TextStyle(fontSize: 9),
                             ),
@@ -185,6 +174,14 @@ class _HistoryChart extends StatelessWidget {
                       ),
                       lineTouchData: LineTouchData(
                         touchTooltipData: LineTouchTooltipData(
+                          // Dark, opaque background so the text is readable
+                          // over the chart lines.
+                          tooltipBgColor: const Color(0xF2202020),
+                          tooltipRoundedRadius: 8,
+                          tooltipPadding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
                           fitInsideHorizontally: true,
                           fitInsideVertically: true,
                           getTooltipItems: (spots) => spots.map((spot) {
@@ -204,10 +201,25 @@ class _HistoryChart extends StatelessWidget {
                                   : b,
                             );
                             return LineTooltipItem(
-                              '${s.label}: ${_number(point.value!)} $unit\n'
-                              '${point.at.toIso8601String()}\nNode: ${point.node}'
-                              '${point.intervalStart == null ? '' : '\nFrom: ${point.intervalStart!.toIso8601String()}'}',
-                              TextStyle(color: s.color, fontSize: 10),
+                              '${s.label}: ${_number(point.value!)} $unit',
+                              TextStyle(
+                                color: s.color,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.left,
+                              children: [
+                                TextSpan(
+                                  text:
+                                      '\n${point.at.toIso8601String()}\nNode: ${point.node}'
+                                      '${point.intervalStart == null ? '' : '\nFrom: ${point.intervalStart!.toIso8601String()}'}',
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.normal,
+                                  ),
+                                ),
+                              ],
                             );
                           }).toList(),
                         ),
@@ -226,7 +238,7 @@ class _HistoryChart extends StatelessWidget {
                   ),
           ),
           const SizedBox(height: 6),
-          Text(
+          LText(
             'UTC start: ${data.start.toIso8601String()}\n'
             'Gaps = unavailable data / new baseline; counter deltas are not error rates.',
             style: const TextStyle(fontSize: 10, color: AppTheme.textMuted),
@@ -266,18 +278,18 @@ class _DiagnosticTimeline extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        const LText(
           'Silent / transport timeline',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
-        const Text(
+        const LText(
           'Recorded observations; a transport interruption does not prove a CAN fault.',
           style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
         ),
         const SizedBox(height: 8),
         if (data.intervals.isEmpty)
-          const Text('No recorded Silent / transport intervals')
+          const LText('No recorded Silent / transport intervals')
         else ...[
           SizedBox(
             height: 76,
@@ -287,7 +299,7 @@ class _DiagnosticTimeline extends StatelessWidget {
           for (final interval in data.intervals.reversed.take(8))
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(
+              child: LText(
                 '${interval.label}\n${interval.start.toIso8601String()} → ${interval.end.toIso8601String()}\n'
                 '${interval.event.evidence.name} · node: ${interval.event.data['node'] ?? 'Unknown'} · '
                 '${interval.event.data['timestampSource'] ?? 'host event time / legacy source unknown'}'
@@ -296,7 +308,7 @@ class _DiagnosticTimeline extends StatelessWidget {
               ),
             ),
           if (data.intervals.length > 8)
-            Text(
+            LText(
               'Showing latest 8 of ${data.intervals.length} intervals; all are included in the timeline.',
             ),
         ],

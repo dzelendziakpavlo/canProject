@@ -252,6 +252,8 @@ class CanSessionService {
     }
     _savedSessions.clear();
     await _saveSessions();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_sessionCounterKey, 0);
     _sessionsController.add(_savedSessions);
   }
 
@@ -371,10 +373,18 @@ class CanSessionService {
   }
 
   /// Отримати наступний номер сесії
+  /// Numbering follows the sessions that are actually saved: after deleting
+  /// sessions the counter does not keep growing from old values.
   Future<int> _getNextSessionNumber() async {
+    var maxExisting = 0;
+    final pattern = RegExp(r'^Schema (\d+)');
+    for (final session in _savedSessions) {
+      final match = pattern.firstMatch(session.name);
+      final number = match == null ? 0 : int.tryParse(match.group(1)!) ?? 0;
+      if (number > maxExisting) maxExisting = number;
+    }
+    final nextCounter = maxExisting + 1;
     final prefs = await SharedPreferences.getInstance();
-    final currentCounter = prefs.getInt(_sessionCounterKey) ?? 0;
-    final nextCounter = currentCounter + 1;
     await prefs.setInt(_sessionCounterKey, nextCounter);
     return nextCounter;
   }

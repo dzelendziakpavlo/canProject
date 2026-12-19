@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 import '../../domain/models/can_session_event.dart';
 import '../../domain/services/telemetry_diagnostics.dart';
+import '../../core/l10n.dart';
 
 /// Presentation only: all evidence and transitions come from TelemetryDiagnostics.
 class CanBusDiagnosticsPanel extends StatelessWidget {
@@ -49,7 +50,7 @@ class CanBusDiagnosticsPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          const LText(
             'CAN Bus Diagnostics',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
@@ -58,16 +59,16 @@ class CanBusDiagnosticsPanel extends StatelessWidget {
             spacing: 16,
             runSpacing: 6,
             children: [
-              Text(
+              LText(
                 'Traffic: $traffic',
                 key: const ValueKey('can-traffic-state'),
                 style: TextStyle(color: color),
               ),
-              Text(
+              LText(
                 'Transport: $transport',
                 key: const ValueKey('can-transport-state'),
               ),
-              Text(
+              LText(
                 'Node: ${snapshot.node} · Direction: Unknown',
                 style: const TextStyle(color: AppTheme.textSecondary),
               ),
@@ -76,7 +77,7 @@ class CanBusDiagnosticsPanel extends StatelessWidget {
           if (silent)
             const Padding(
               padding: EdgeInsets.only(top: 8),
-              child: Text(
+              child: LText(
                 'CAN traffic lost — no frames received',
                 style: TextStyle(
                   color: AppTheme.accentRed,
@@ -85,7 +86,7 @@ class CanBusDiagnosticsPanel extends StatelessWidget {
               ),
             ),
           if (silent)
-            const Text(
+            const LText(
               'Transport is active; diagnostic telemetry continues. Physical cause unknown.',
               style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
             ),
@@ -93,7 +94,7 @@ class CanBusDiagnosticsPanel extends StatelessWidget {
               snapshot.transport == CanTransportState.disconnected)
             const Padding(
               padding: EdgeInsets.only(top: 8),
-              child: Text(
+              child: LText(
                 'CAN state is unknown while transport data is unavailable.',
                 style: TextStyle(color: AppTheme.primaryAmber),
               ),
@@ -118,7 +119,7 @@ class CanBusDiagnosticsPanel extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          const Text(
+          const LText(
             'Protocol error types',
             style: TextStyle(fontWeight: FontWeight.w600),
           ),
@@ -136,24 +137,24 @@ class CanBusDiagnosticsPanel extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          const Text(
+          const LText(
             'Counters: hardware telemetry, current controller epoch. N/A means unavailable, not zero. '
             'ACK observations at SENDER are not provided by RECEIVER telemetry.',
             style: TextStyle(fontSize: 10, color: AppTheme.textSecondary),
           ),
           if (snapshot.lastTelemetryAt != null)
-            Text(
+            LText(
               'Last telemetry received (host UTC): ${snapshot.lastTelemetryAt!.toIso8601String()}',
               style: const TextStyle(fontSize: 10, color: AppTheme.textMuted),
             ),
           const SizedBox(height: 8),
           if (newest.isEmpty)
-            const Text(
+            const LText(
               'No diagnostic transitions recorded',
               style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
             )
           else ...[
-            const Text(
+            const LText(
               'Recent diagnostic events',
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
@@ -161,7 +162,7 @@ class CanBusDiagnosticsPanel extends StatelessWidget {
             if (events.length > 3)
               TextButton(
                 onPressed: () => _showEvents(context),
-                child: Text('View recent events (${events.length})'),
+                child: LText('View recent events (${events.length})'),
               ),
           ],
         ],
@@ -182,13 +183,13 @@ class CanBusDiagnosticsPanel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        LText(
           label,
           style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
         ),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
+        LText(value, style: const TextStyle(fontWeight: FontWeight.bold)),
         if (detail != null)
-          Text(
+          LText(
             detail,
             style: const TextStyle(fontSize: 10, color: AppTheme.textMuted),
           ),
@@ -208,8 +209,8 @@ class CanBusDiagnosticsPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(event.message, style: TextStyle(fontSize: 11, color: color)),
-          Text(
+          LText(event.message, style: TextStyle(fontSize: 11, color: color)),
+          LText(
             '${event.timestamp.toUtc().toIso8601String()} · $node · $direction · '
             '${hardware ? 'hardware (telemetry)' : event.evidence.name} · '
             '${event.data['timestampSource'] ?? 'Unknown clock'}',
@@ -223,7 +224,7 @@ class CanBusDiagnosticsPanel extends StatelessWidget {
   void _showEvents(BuildContext context) => showDialog<void>(
     context: context,
     builder: (_) => AlertDialog(
-      title: const Text('CAN diagnostic events'),
+      title: const LText('CAN diagnostic events'),
       content: SizedBox(
         width: 560,
         height: 400,
@@ -232,7 +233,7 @@ class CanBusDiagnosticsPanel extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Close'),
+          child: const LText('Close'),
         ),
       ],
     ),

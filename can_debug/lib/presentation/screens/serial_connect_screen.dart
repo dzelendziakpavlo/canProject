@@ -5,6 +5,7 @@ import '../../domain/source/can_frame_source.dart';
 import '../../domain/source/serial_can_source.dart';
 import '../../domain/source/serial_connection.dart';
 import 'monitor_screen.dart';
+import '../../core/l10n.dart';
 
 class SerialConnectScreen extends StatefulWidget {
   const SerialConnectScreen({super.key});
@@ -15,7 +16,7 @@ class SerialConnectScreen extends StatefulWidget {
 class _SerialConnectScreenState extends State<SerialConnectScreen> {
   List<SerialPortInfo> _ports = const [];
   String? _selected, _error;
-  int _baud = 115200;
+  int _baud = 460800; // must match SERIAL_BAUD in RECEIVER firmware
   bool _loading = false, _connecting = false;
   SerialCanSource? _source;
   @override
@@ -96,7 +97,7 @@ class _SerialConnectScreenState extends State<SerialConnectScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppTheme.darkBackground,
-    appBar: AppBar(title: const Text('USB Serial — ESP32 RECEIVER')),
+    appBar: AppBar(title: const LText('USB Serial — ESP32 RECEIVER')),
     body: Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720),
@@ -105,7 +106,7 @@ class _SerialConnectScreenState extends State<SerialConnectScreen> {
           children: [
             const Icon(Icons.usb, size: 52, color: AppTheme.primaryOrange),
             const SizedBox(height: 16),
-            const Text(
+            const LText(
               'Connect the RECEIVER with a USB data cable. Close Arduino Serial Monitor before connecting.',
             ),
             const SizedBox(height: 24),
@@ -113,12 +114,12 @@ class _SerialConnectScreenState extends State<SerialConnectScreen> {
               initialValue: _selected,
               key: ValueKey(_selected),
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'COM port'),
+              decoration: InputDecoration(labelText: tr('COM port')),
               items: _ports
                   .map(
                     (port) => DropdownMenuItem(
                       value: port.name,
-                      child: Text(port.label, overflow: TextOverflow.ellipsis),
+                      child: LText(port.label, overflow: TextOverflow.ellipsis),
                     ),
                   )
                   .toList(),
@@ -133,20 +134,20 @@ class _SerialConnectScreenState extends State<SerialConnectScreen> {
             ))
               const Padding(
                 padding: EdgeInsets.only(bottom: 16),
-                child: Text(
+                child: LText(
                   'Selected port is native / RS232. Check the RECEIVER port by unplugging and reconnecting its USB cable; USB adapters are marked USB in this list.',
                   style: TextStyle(color: AppTheme.primaryAmber),
                 ),
               ),
             DropdownButtonFormField<int>(
               initialValue: _baud,
-              decoration: const InputDecoration(
-                labelText: 'UART baud rate (8N1, no flow control)',
+              decoration: InputDecoration(
+                labelText: tr('UART baud rate (8N1, no flow control)'),
               ),
               items: [115200, 230400, 460800, 921600]
                   .map(
                     (rate) =>
-                        DropdownMenuItem(value: rate, child: Text('$rate')),
+                        DropdownMenuItem(value: rate, child: LText('$rate')),
                   )
                   .toList(),
               onChanged: _connecting
@@ -154,11 +155,11 @@ class _SerialConnectScreenState extends State<SerialConnectScreen> {
                   : (value) => setState(() => _baud = value!),
             ),
             const SizedBox(height: 16),
-            const Text(
+            const LText(
               'CAN bitrate stays at 500 kbit/s. UART baud must match SERIAL_BAUD in RECEIVER firmware.',
             ),
             const SizedBox(height: 16),
-            Text(
+            LText(
               _connecting
                   ? 'Connecting / monitor open'
                   : _ports.isEmpty
@@ -182,7 +183,7 @@ class _SerialConnectScreenState extends State<SerialConnectScreen> {
                 OutlinedButton.icon(
                   onPressed: _connecting || _loading ? null : _refresh,
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Refresh ports'),
+                  label: const LText('Refresh ports'),
                 ),
                 FilledButton.icon(
                   onPressed:
@@ -190,17 +191,17 @@ class _SerialConnectScreenState extends State<SerialConnectScreen> {
                       ? null
                       : _connect,
                   icon: const Icon(Icons.usb),
-                  label: const Text('Connect'),
+                  label: const LText('Connect'),
                 ),
                 OutlinedButton.icon(
                   onPressed: _source == null ? null : _disconnect,
                   icon: const Icon(Icons.link_off),
-                  label: const Text('Disconnect'),
+                  label: const LText('Disconnect'),
                 ),
               ],
             ),
             const SizedBox(height: 24),
-            const Text(
+            const LText(
               'Every received frame and telemetry packet is recorded to CSV and JSON Lines in Documents/CAN_Debug_Pro/experiments. The monitor shows the recording path and disk errors.',
             ),
           ],

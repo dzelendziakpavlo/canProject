@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:graphview/GraphView.dart';
 import '../../domain/models/can_frame.dart';
+import '../../core/l10n.dart';
 
 /// Layout types for network topology
 enum LayoutType { hierarchical, circular, force }
@@ -158,7 +159,7 @@ class _CanNetworkTopologyViewState extends State<CanNetworkTopologyView> {
 
   Widget _buildHeader(BuildContext context) {
     final theme = Theme.of(context);
-    Widget title = Text(
+    Widget title = LText(
       'CAN Bus Network Topology',
       style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
       overflow: TextOverflow.ellipsis,
@@ -180,7 +181,7 @@ class _CanNetworkTopologyViewState extends State<CanNetworkTopologyView> {
               ),
             ),
             const SizedBox(width: 6),
-            Text(
+            LText(
               '${_activeNodes.length} Active Nodes',
               style: theme.textTheme.bodySmall,
               overflow: TextOverflow.ellipsis,
@@ -227,15 +228,15 @@ class _CanNetworkTopologyViewState extends State<CanNetworkTopologyView> {
       itemBuilder: (context) => [
         const PopupMenuItem(
           value: LayoutType.hierarchical,
-          child: Text('Hierarchical Layout'),
+          child: LText('Hierarchical Layout'),
         ),
         const PopupMenuItem(
           value: LayoutType.circular,
-          child: Text('Circular Layout'),
+          child: LText('Circular Layout'),
         ),
         const PopupMenuItem(
           value: LayoutType.force,
-          child: Text('Force Layout'),
+          child: LText('Force Layout'),
         ),
       ],
     );
@@ -244,7 +245,7 @@ class _CanNetworkTopologyViewState extends State<CanNetworkTopologyView> {
   Widget _buildNetworkGraph(BuildContext context) {
     if (graph.nodes.isEmpty) {
       return const Center(
-        child: Text(
+        child: LText(
           'No network topology available',
           style: TextStyle(color: Colors.grey),
         ),
@@ -313,7 +314,7 @@ class _CanNetworkTopologyViewState extends State<CanNetworkTopologyView> {
             size: isMainBus ? 24 : 16,
           ),
           const SizedBox(height: 4),
-          Text(
+          LText(
             _getNodeDisplayName(nodeId),
             style: TextStyle(
               color: Colors.white,

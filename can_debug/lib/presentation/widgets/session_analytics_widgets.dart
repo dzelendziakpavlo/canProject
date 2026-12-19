@@ -7,6 +7,7 @@ import '../../domain/models/can_session.dart';
 import '../../domain/models/can_frame.dart';
 import '../../domain/services/session_analytics.dart';
 import '../../core/theme.dart';
+import '../../core/l10n.dart';
 
 class ErrorOverTimeChart extends StatelessWidget {
   final List<TimeBucketPoint> points;
@@ -53,7 +54,7 @@ class ErrorOverTimeChart extends StatelessWidget {
                           sideTitles: SideTitles(
                             showTitles: true,
                             reservedSize: 32,
-                            getTitlesWidget: (v, m) => Text(
+                            getTitlesWidget: (v, m) => LText(
                               v.toInt().toString(),
                               style: const TextStyle(
                                 color: AppTheme.textSecondary,
@@ -77,6 +78,7 @@ class ErrorOverTimeChart extends StatelessWidget {
                       minY: 0,
                       lineTouchData: LineTouchData(
                         touchTooltipData: LineTouchTooltipData(
+                          tooltipBgColor: const Color(0xF2202020),
                           fitInsideHorizontally: true,
                           fitInsideVertically: true,
                           getTooltipItems: (spots) => spots
@@ -158,7 +160,7 @@ class BitErrorRatioChart extends StatelessWidget {
                           sideTitles: SideTitles(
                             showTitles: true,
                             reservedSize: 40,
-                            getTitlesWidget: (v, m) => Text(
+                            getTitlesWidget: (v, m) => LText(
                               '${v.toStringAsFixed(1)}%',
                               style: const TextStyle(
                                 color: AppTheme.textSecondary,
@@ -188,6 +190,7 @@ class BitErrorRatioChart extends StatelessWidget {
                       minY: 0,
                       lineTouchData: LineTouchData(
                         touchTooltipData: LineTouchTooltipData(
+                          tooltipBgColor: const Color(0xF2202020),
                           fitInsideHorizontally: true,
                           fitInsideVertically: true,
                           getTooltipItems: (spots) => spots
@@ -264,7 +267,7 @@ class ErrorHeatmap extends StatelessWidget {
                       24,
                       (h) => Expanded(
                         child: Center(
-                          child: Text(
+                          child: LText(
                             h.toString().padLeft(2, '0'),
                             style: const TextStyle(
                               color: AppTheme.textMuted,
@@ -348,7 +351,7 @@ class ErrorsPerIdBarChart extends StatelessWidget {
                     sideTitles: SideTitles(
                       showTitles: true,
                       reservedSize: 40,
-                      getTitlesWidget: (v, m) => Text(
+                      getTitlesWidget: (v, m) => LText(
                         '${v.toStringAsFixed(1)}%',
                         style: const TextStyle(
                           color: AppTheme.textSecondary,
@@ -368,7 +371,7 @@ class ErrorsPerIdBarChart extends StatelessWidget {
                         final id = top[idx].id;
                         return Padding(
                           padding: const EdgeInsets.only(top: 4),
-                          child: Text(
+                          child: LText(
                             '0x${id.toRadixString(16).toUpperCase()}',
                             style: const TextStyle(
                               color: AppTheme.textMuted,
@@ -458,7 +461,7 @@ Future<void> showErrorTypeDetailsSheet(
                 const Icon(Icons.error_outline, color: AppTheme.primaryOrange),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
+                  child: LText(
                     '${type.name.toUpperCase()} DETAILS',
                     style: const TextStyle(
                       color: AppTheme.textPrimary,
@@ -466,24 +469,24 @@ Future<void> showErrorTypeDetailsSheet(
                     ),
                   ),
                 ),
-                Text(
+                LText(
                   '${percent.toStringAsFixed(1)}%',
                   style: const TextStyle(color: AppTheme.textSecondary),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            Text(
+            LText(
               'Stored matching frames: $count of $total frames',
               style: const TextStyle(color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 12),
-            const Text(
+            const LText(
               'Stored classifications retain their origin. Legacy labels may be inferred or simulated; aggregate TWAI counters do not confirm protocol error subtypes.',
               style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
             ),
             if (topPerId.isNotEmpty) ...[
-              const Text(
+              const LText(
                 'Top affected CAN IDs',
                 style: TextStyle(
                   color: AppTheme.textPrimary,
@@ -509,7 +512,7 @@ Future<void> showErrorTypeDetailsSheet(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(
+                          LText(
                             '0x${e.key.toRadixString(16).toUpperCase()}',
                             style: const TextStyle(
                               color: AppTheme.textPrimary,
@@ -517,7 +520,7 @@ Future<void> showErrorTypeDetailsSheet(
                             ),
                           ),
                           const SizedBox(height: 6),
-                          Text(
+                          LText(
                             '${e.value} hits',
                             style: const TextStyle(
                               color: AppTheme.textSecondary,
@@ -532,7 +535,7 @@ Future<void> showErrorTypeDetailsSheet(
               ),
               const SizedBox(height: 12),
             ],
-            const Text(
+            const LText(
               'Recent samples',
               style: TextStyle(
                 color: AppTheme.textPrimary,
@@ -547,7 +550,7 @@ Future<void> showErrorTypeDetailsSheet(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       children: [
-                        Text(
+                        LText(
                           '${f.timestamp.hour.toString().padLeft(2, '0')}:${f.timestamp.minute.toString().padLeft(2, '0')}:${f.timestamp.second.toString().padLeft(2, '0')}',
                           style: const TextStyle(
                             color: AppTheme.textMuted,
@@ -556,7 +559,7 @@ Future<void> showErrorTypeDetailsSheet(
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: Text(
+                          child: LText(
                             'ID 0x${f.id.toRadixString(16).toUpperCase()} • DLC ${f.dlc}',
                             style: const TextStyle(
                               color: AppTheme.textSecondary,
@@ -602,7 +605,7 @@ class _Header extends StatelessWidget {
         const Icon(Icons.insights, color: AppTheme.primaryOrange, size: 18),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(
+          child: LText(
             title,
             style: const TextStyle(
               color: AppTheme.textPrimary,
@@ -621,7 +624,7 @@ class _EmptyChart extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       alignment: Alignment.center,
-      child: const Text('No data', style: TextStyle(color: AppTheme.textMuted)),
+      child: const LText('No data', style: TextStyle(color: AppTheme.textMuted)),
     );
   }
 }

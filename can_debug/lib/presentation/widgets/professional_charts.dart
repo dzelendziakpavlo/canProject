@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../domain/detection/can_error_checker.dart';
+import '../../core/l10n.dart';
 
 /// Професійний віджет для відображення live error rate chart
 class ProfessionalErrorRateChart extends StatelessWidget {
@@ -48,7 +49,7 @@ class ProfessionalErrorRateChart extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
+        LText(
           'Live Error Rate',
           style: Theme.of(
             context,
@@ -65,7 +66,7 @@ class ProfessionalErrorRateChart extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text(
+            LText(
               '${currentErrorRate.toStringAsFixed(1)}%',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                 color: _getErrorRateColor(),
@@ -81,7 +82,7 @@ class ProfessionalErrorRateChart extends StatelessWidget {
   Widget _buildChart(BuildContext context) {
     if (errorRateHistory.isEmpty) {
       return Center(
-        child: Text(
+        child: LText(
           'No data available',
           style: Theme.of(
             context,
@@ -120,7 +121,7 @@ class ProfessionalErrorRateChart extends StatelessWidget {
               getTitlesWidget: (value, meta) {
                 return SideTitleWidget(
                   axisSide: meta.axisSide,
-                  child: Text(
+                  child: LText(
                     '${value.toInt()}s',
                     style: const TextStyle(
                       color: Colors.grey,
@@ -138,7 +139,7 @@ class ProfessionalErrorRateChart extends StatelessWidget {
               interval: 10,
               reservedSize: 40,
               getTitlesWidget: (value, meta) {
-                return Text(
+                return LText(
                   '${value.toInt()}%',
                   style: const TextStyle(
                     color: Colors.grey,
@@ -194,7 +195,7 @@ class ProfessionalErrorRateChart extends StatelessWidget {
         lineTouchData: LineTouchData(
           handleBuiltInTouches: true,
           touchTooltipData: LineTouchTooltipData(
-            tooltipBgColor: Colors.blueGrey.withOpacity(0.9),
+            tooltipBgColor: const Color(0xF2202020),
             tooltipRoundedRadius: 8,
             getTooltipItems: (List<LineBarSpot> touchedBarSpots) {
               return touchedBarSpots.map((barSpot) {
@@ -266,7 +267,7 @@ class ErrorTypeDistributionChart extends StatelessWidget {
           ],
         ),
         child: const Center(
-          child: Text(
+          child: LText(
             'No errors detected',
             style: TextStyle(color: Colors.grey),
           ),
@@ -313,7 +314,7 @@ class ErrorTypeDistributionChart extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          LText(
             'Error Distribution',
             style: Theme.of(
               context,
@@ -396,13 +397,13 @@ class ErrorTypeDistributionChart extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Flexible(
-                child: Text(
+                child: LText(
                   _getErrorTypeName(entry.key),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
               const SizedBox(width: 4),
-              Text(
+              LText(
                 '${entry.value}',
                 style: Theme.of(
                   context,

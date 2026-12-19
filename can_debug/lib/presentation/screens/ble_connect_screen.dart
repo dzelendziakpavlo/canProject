@@ -9,6 +9,7 @@ import 'package:permission_handler/permission_handler.dart';
 import '../../core/theme.dart';
 import '../../domain/source/ble_can_source.dart';
 import 'monitor_screen.dart';
+import '../../core/l10n.dart';
 
 /// BLE device scan and connection screen.
 /// Scans for ESP32 CAN-Monitor (service UUID FF10), shows RSSI list,
@@ -257,14 +258,14 @@ class _BleConnectScreenState extends State<BleConnectScreen> {
           barrierDismissible: false,
           builder: (dialogContext) => AlertDialog(
             backgroundColor: AppTheme.darkSurface,
-            title: const Text('Stand preflight check'),
+            title: const LText('Stand preflight check'),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (final check in checks) _PreflightRow(check: check),
                 const SizedBox(height: 8),
-                Text(
+                LText(
                   hasFailure
                       ? 'The stand is not ready for monitoring.'
                       : hasWarning
@@ -275,9 +276,9 @@ class _BleConnectScreenState extends State<BleConnectScreen> {
               ],
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const LText('Cancel')),
               if (!hasFailure)
-                ElevatedButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Open monitor')),
+                ElevatedButton(onPressed: () => Navigator.pop(dialogContext, true), child: const LText('Open monitor')),
             ],
           ),
         ) ??
@@ -295,7 +296,7 @@ class _BleConnectScreenState extends State<BleConnectScreen> {
           children: [
             Icon(Icons.bluetooth, size: 20),
             SizedBox(width: 12),
-            Text('Real Stand — ESP32'),
+            LText('Real Stand — ESP32'),
           ],
         ),
         backgroundColor: AppTheme.darkSurface,
@@ -368,7 +369,7 @@ class _StatusBanner extends StatelessWidget {
             const Icon(Icons.error_outline, color: AppTheme.accentRed, size: 18),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
+              child: LText(
                 errorMessage!,
                 style: const TextStyle(color: AppTheme.accentRed, fontSize: 13),
               ),
@@ -388,7 +389,7 @@ class _StatusBanner extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       color: AppTheme.darkSurface,
-      child: Text(
+      child: LText(
         label,
         style: TextStyle(color: color, fontSize: 13),
       ),
@@ -420,8 +421,8 @@ class _PreflightRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(check.label, style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
-                Text(check.details, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+                LText(check.label, style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
+                LText(check.details, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
               ],
             ),
           ),
@@ -452,7 +453,7 @@ class _ScanButton extends StatelessWidget {
             ? OutlinedButton.icon(
                 onPressed: onStop,
                 icon: const Icon(Icons.stop_circle_outlined),
-                label: const Text('Stop Scan'),
+                label: const LText('Stop Scan'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppTheme.textSecondary,
                   side: const BorderSide(color: AppTheme.darkBorder),
@@ -462,7 +463,7 @@ class _ScanButton extends StatelessWidget {
             : ElevatedButton.icon(
                 onPressed: phase == _ScanPhase.connecting ? null : onScan,
                 icon: const Icon(Icons.bluetooth_searching),
-                label: const Text('Scan for Devices'),
+                label: const LText('Scan for Devices'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primaryOrange,
                   foregroundColor: AppTheme.textPrimary,
@@ -533,7 +534,7 @@ class _DeviceTile extends StatelessWidget {
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: _RssiIcon(rssi: rssi),
-        title: Text(
+        title: LText(
           name,
           style: const TextStyle(
             color: AppTheme.textPrimary,
@@ -543,7 +544,7 @@ class _DeviceTile extends StatelessWidget {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            LText(
               id,
               style: const TextStyle(
                 color: AppTheme.textMuted,
@@ -551,7 +552,7 @@ class _DeviceTile extends StatelessWidget {
                 fontFamily: 'monospace',
               ),
             ),
-            Text(
+            LText(
               '$rssi dBm',
               style: TextStyle(
                 color: _rssiColor(rssi),
@@ -578,7 +579,7 @@ class _DeviceTile extends StatelessWidget {
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text('Connect', style: TextStyle(fontSize: 13)),
+                child: const LText('Connect', style: TextStyle(fontSize: 13)),
               ),
       ),
     );
@@ -655,7 +656,7 @@ class _EmptyState extends StatelessWidget {
                   color: AppTheme.primaryAmber.withValues(alpha: 0.4),
                 ),
             const SizedBox(height: 20),
-            Text(
+            LText(
               phase == _ScanPhase.scanning
                   ? 'Looking for CAN-Monitor…'
                   : 'No devices found',
@@ -667,7 +668,7 @@ class _EmptyState extends StatelessWidget {
             ),
             if (phase != _ScanPhase.scanning) ...[
               const SizedBox(height: 8),
-              const Text(
+              const LText(
                 'Make sure the ESP32 CAN stand is powered on\nand advertising service UUID FF10.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppTheme.textMuted, fontSize: 13, height: 1.5),
@@ -690,7 +691,7 @@ class _InfoFooter extends StatelessWidget {
           const Icon(Icons.info_outline, size: 14, color: AppTheme.textMuted),
           const SizedBox(width: 6),
           const Expanded(
-            child: Text(
+            child: LText(
               'Service UUID: 0000FF10-0000-1000-8000-00805F9B34FB',
               style: TextStyle(
                 color: AppTheme.textMuted,

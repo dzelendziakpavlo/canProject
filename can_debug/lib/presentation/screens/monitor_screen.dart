@@ -20,6 +20,7 @@ import '../../core/theme.dart';
 import '../../core/windows_capture_guard.dart';
 import '../widgets/animated_widgets.dart';
 import '../widgets/can_bus_diagnostics_panel.dart';
+import '../../core/l10n.dart';
 
 /// Monitor screen that displays live CAN frame data
 class MonitorScreen extends StatefulWidget {
@@ -64,6 +65,10 @@ class _MonitorScreenState extends State<MonitorScreen>
 
   // Error rate history for live chart
   final List<double> _errorRateHistory = [];
+  // Hardware mode: cumulative TWAI bus errors (buserr) since monitoring start
+  final List<double> _busErrorHistory = [];
+  int _busErrorsTotal = 0;
+  int _lastBusErrorDelta = 0;
   final int _maxHistoryPoints = 50; // Keep last 50 data points
 
   bool _isRunning = false;
@@ -224,6 +229,13 @@ class _MonitorScreenState extends State<MonitorScreen>
         if (_errorRateHistory.length > _maxHistoryPoints) {
           _errorRateHistory.removeAt(0);
         }
+        final busDelta = errorDelta < 0 ? 0 : errorDelta;
+        _busErrorsTotal += busDelta;
+        _lastBusErrorDelta = busDelta;
+        _busErrorHistory.add(_busErrorsTotal.toDouble());
+        if (_busErrorHistory.length > _maxHistoryPoints) {
+          _busErrorHistory.removeAt(0);
+        }
       }
       _recordDiagnostics(
         _telemetryDiagnostics.accept(stats, sourceName: _source.name),
@@ -277,7 +289,7 @@ class _MonitorScreenState extends State<MonitorScreen>
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
+        content: LText(
           'Session storage failed; recording may be incomplete: $error',
         ),
         duration: const Duration(seconds: 10),
@@ -758,6 +770,9 @@ class _MonitorScreenState extends State<MonitorScreen>
 
       // Clear error rate history
       _errorRateHistory.clear();
+      _busErrorHistory.clear();
+      _busErrorsTotal = 0;
+      _lastBusErrorDelta = 0;
       _recentFrameTimes.clear();
       _framesPerSecond = 0.0;
       _reconnectCount = 0;
@@ -803,29 +818,29 @@ class _MonitorScreenState extends State<MonitorScreen>
                   color: AppTheme.primaryOrange.withValues(alpha: 0.3),
                 ),
               ),
-              title: Text(
+              title: LText(
                 'Monitoring running',
                 style: TextStyle(color: AppTheme.textPrimary),
               ),
-              content: Text(
+              content: LText(
                 'Monitoring is still running. Stop to flush the experimental log and save this session.',
                 style: TextStyle(color: AppTheme.textSecondary),
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop('cancel'),
-                  child: const Text('Cancel'),
+                  child: const LText('Cancel'),
                 ),
                 TextButton(
                   onPressed: () => Navigator.of(context).pop('leave'),
-                  child: const Text('Leave without saving'),
+                  child: const LText('Leave without saving'),
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryAmber,
                   ),
                   onPressed: () => Navigator.of(context).pop('stop_save'),
-                  child: const Text('Stop & Save'),
+                  child: const LText('Stop & Save'),
                 ),
               ],
             );
@@ -863,7 +878,7 @@ class _MonitorScreenState extends State<MonitorScreen>
               ),
               const SizedBox(width: 12),
               const Flexible(
-                child: Text('CAN Monitor', overflow: TextOverflow.ellipsis),
+                child: LText('CAN Monitor', overflow: TextOverflow.ellipsis),
               ),
             ],
           ),
@@ -882,13 +897,13 @@ class _MonitorScreenState extends State<MonitorScreen>
             AnimatedIconButton(
               icon: Icons.analytics,
               onPressed: _showDetailedErrorStats,
-              tooltip: 'Error Statistics',
+              tooltip: tr('Error Statistics'),
               color: AppTheme.primaryOrange,
             ).animate(delay: 100.ms).scale(duration: 200.ms),
             AnimatedIconButton(
               icon: Icons.refresh,
               onPressed: _resetSimulation,
-              tooltip: 'Reset',
+              tooltip: tr('Reset'),
               color: AppTheme.primaryAmber,
             ).animate(delay: 200.ms).scale(duration: 200.ms),
             const SizedBox(width: 8),
@@ -962,13 +977,13 @@ class _MonitorScreenState extends State<MonitorScreen>
     final storage = _sessionService.persistenceDiagnostics;
     return Padding(
       padding: const EdgeInsets.all(8),
-      child: Text(
+      child: LText(
         'Android RX ${reception['androidAcceptedFrames']} / stats ${reception['androidAcceptedStats']} '
         '? DB ${storage['committedFrames'] ?? 0} ? pending ${storage['pendingRecords'] ?? 0} '
         '? seq gaps ${reception['sequenceGaps']} ? duplicates ${reception['duplicateSequences']} '
         '? rejected ${reception['rejectedMessages']} ? incomplete ${reception['incompleteMessages']}\n'
         'TWAI RX is receiver lifetime; Android RX is this client. BLE enqueue count is unavailable. '
-        'Error Frames counts stored frame evidence; chart uses interval TWAI buserr/(buserr+RX), not a measured bit error rate.'
+        'Error Frames counts stored frame evidence; the chart shows cumulative TWAI buserr since monitoring start.'
         '${_sessionService.persistenceError == null ? '' : '\nSTORAGE ERROR: ${_sessionService.persistenceError}'}',
         style: TextStyle(
           color: _sessionService.persistenceError == null
@@ -1050,7 +1065,7 @@ class _MonitorScreenState extends State<MonitorScreen>
             Icon(Icons.circle, size: 10, color: color),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: LText(
               '$label · ${_source.name}',
               style: TextStyle(color: color, fontSize: 13),
             ),
@@ -1072,18 +1087,18 @@ class _MonitorScreenState extends State<MonitorScreen>
       child: Row(
         children: [
           Expanded(
-            child: Text(
+            child: LText(
               'USB RX ${serial.receivedFrames} · stats ${serial.receivedStats} · bytes ${serial.bytesRead} · reads ${serial.readOperations} · lines ${serial.completedLines} · rejected ${serial.serialParseErrors} · sequence gaps ${serial.sequenceGaps} · UI skipped $_uiDroppedFrames${stale ? ' · telemetry stale' : ''}',
               style: const TextStyle(fontSize: 11),
             ),
           ),
           IconButton(
             icon: const Icon(Icons.description_outlined),
-            tooltip: 'Experimental recording details',
+            tooltip: tr('Experimental recording details'),
             onPressed: () => showDialog<void>(
               context: context,
               builder: (context) => AlertDialog(
-                title: const Text('Experimental recording'),
+                title: const LText('Experimental recording'),
                 content: SingleChildScrollView(
                   child: SelectableText(
                     'CSV: ${serial.journal?.csvPath ?? 'not opened'}\nJSONL: ${serial.journal?.jsonlPath ?? 'not opened'}\n'
@@ -1099,7 +1114,7 @@ class _MonitorScreenState extends State<MonitorScreen>
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Close'),
+                    child: const LText('Close'),
                   ),
                 ],
               ),
@@ -1286,7 +1301,7 @@ class _MonitorScreenState extends State<MonitorScreen>
               child: Icon(icon, color: color, size: 16),
             ),
             const SizedBox(height: 6),
-            Text(
+            LText(
               value,
               style: TextStyle(
                 fontSize: 14,
@@ -1297,7 +1312,7 @@ class _MonitorScreenState extends State<MonitorScreen>
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 2),
-            Text(
+            LText(
               label,
               style: const TextStyle(
                 fontSize: 9,
@@ -1336,7 +1351,7 @@ class _MonitorScreenState extends State<MonitorScreen>
         children: [
           SizedBox(
             width: 50,
-            child: Text(
+            child: LText(
               'ID',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
@@ -1347,7 +1362,7 @@ class _MonitorScreenState extends State<MonitorScreen>
           ),
           SizedBox(
             width: 25,
-            child: Text(
+            child: LText(
               'DLC',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
@@ -1358,7 +1373,7 @@ class _MonitorScreenState extends State<MonitorScreen>
           ),
           Expanded(
             flex: 2,
-            child: Text(
+            child: LText(
               'Data',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
@@ -1367,20 +1382,35 @@ class _MonitorScreenState extends State<MonitorScreen>
               ),
             ),
           ),
-          SizedBox(
-            width: 35,
-            child: Text(
-              'CRC',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 10,
-                color: AppTheme.primaryAmber,
+          // Real stand: TWAI does not report the wire CRC-15, so the
+          // signal name is shown instead of an application checksum.
+          if (_isHardware)
+            SizedBox(
+              width: 80,
+              child: LText(
+                'Signal',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 10,
+                  color: AppTheme.primaryAmber,
+                ),
+              ),
+            )
+          else
+            SizedBox(
+              width: 35,
+              child: LText(
+                'CRC',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 10,
+                  color: AppTheme.primaryAmber,
+                ),
               ),
             ),
-          ),
           SizedBox(
             width: 50,
-            child: Text(
+            child: LText(
               'Time',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
@@ -1390,7 +1420,7 @@ class _MonitorScreenState extends State<MonitorScreen>
             ),
           ),
           Expanded(
-            child: Text(
+            child: LText(
               'Status',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
@@ -1442,7 +1472,7 @@ class _MonitorScreenState extends State<MonitorScreen>
                       .animate(delay: 600.ms)
                       .scale(duration: 600.ms, curve: Curves.elasticOut),
                   const SizedBox(height: 24),
-                  Text(
+                  LText(
                     _isRunning
                         ? 'Waiting for CAN frames...'
                         : 'Simulation stopped',
@@ -1461,7 +1491,7 @@ class _MonitorScreenState extends State<MonitorScreen>
                             children: [
                               Icon(Icons.play_arrow),
                               SizedBox(width: 8),
-                              Text('Start Monitoring'),
+                              LText('Start Monitoring'),
                             ],
                           ),
                         )
@@ -1555,7 +1585,7 @@ class _MonitorScreenState extends State<MonitorScreen>
             // ID
             SizedBox(
               width: 50,
-              child: Text(
+              child: LText(
                 frame.idHex,
                 style: TextStyle(
                   fontFamily: 'monospace',
@@ -1569,7 +1599,7 @@ class _MonitorScreenState extends State<MonitorScreen>
             // DLC
             SizedBox(
               width: 25,
-              child: Text(
+              child: LText(
                 frame.dlc.toString(),
                 style: TextStyle(
                   fontFamily: 'monospace',
@@ -1582,7 +1612,7 @@ class _MonitorScreenState extends State<MonitorScreen>
             // Data
             Expanded(
               flex: 2,
-              child: Text(
+              child: LText(
                 frame.dataHex.isEmpty ? '-' : frame.dataHex,
                 style: TextStyle(
                   fontFamily: 'monospace',
@@ -1593,24 +1623,34 @@ class _MonitorScreenState extends State<MonitorScreen>
               ),
             ),
 
-            // CRC
-            SizedBox(
-              width: 35,
-              child: Text(
-                '0x${frame.crc.toRadixString(16).toUpperCase().padLeft(2, '0')}',
-                style: TextStyle(
-                  fontFamily: 'monospace',
-                  color: textColor,
-                  fontSize: 10,
+            // Signal name (real stand) or simulator checksum
+            if (_isHardware)
+              SizedBox(
+                width: 80,
+                child: LText(
+                  standSignalName(frame.id, extended: frame.isExtended) ?? '',
+                  style: TextStyle(color: textColor, fontSize: 9),
+                  overflow: TextOverflow.ellipsis,
                 ),
-                overflow: TextOverflow.ellipsis,
+              )
+            else
+              SizedBox(
+                width: 35,
+                child: LText(
+                  '0x${frame.crc.toRadixString(16).toUpperCase().padLeft(2, '0')}',
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    color: textColor,
+                    fontSize: 10,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-            ),
 
             // Time
             SizedBox(
               width: 50,
-              child: Text(
+              child: LText(
                 frame.timeFormatted.substring(
                   6,
                 ), // Show only seconds.milliseconds
@@ -1648,7 +1688,7 @@ class _MonitorScreenState extends State<MonitorScreen>
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
+                    child: LText(
                       hasAnyError
                           ? 'ERROR'
                           : isRtr
@@ -1702,7 +1742,7 @@ class _MonitorScreenState extends State<MonitorScreen>
               ),
               const SizedBox(width: 12),
               Flexible(
-                child: Text(
+                child: LText(
                   'Frame 0x${frame.id.toRadixString(16).toUpperCase()} Errors',
                   style: const TextStyle(color: AppTheme.textPrimary),
                   overflow: TextOverflow.ellipsis,
@@ -1726,19 +1766,19 @@ class _MonitorScreenState extends State<MonitorScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    LText(
                       'Frame ID: 0x${frame.id.toRadixString(16).toUpperCase()}',
                       style: const TextStyle(color: AppTheme.textPrimary),
                     ),
-                    Text(
+                    LText(
                       'DLC: ${frame.dlc}',
                       style: const TextStyle(color: AppTheme.textSecondary),
                     ),
-                    Text(
+                    LText(
                       'Data: ${frame.dataHex}',
                       style: const TextStyle(color: AppTheme.textSecondary),
                     ),
-                    Text(
+                    LText(
                       'Timestamp: ${frame.timeFormatted}',
                       style: const TextStyle(color: AppTheme.textMuted),
                     ),
@@ -1746,7 +1786,7 @@ class _MonitorScreenState extends State<MonitorScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              const LText(
                 'Detected Errors:',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
@@ -1768,7 +1808,7 @@ class _MonitorScreenState extends State<MonitorScreen>
           actions: [
             AnimatedButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Close'),
+              child: const LText('Close'),
             ),
           ],
         );
@@ -1794,11 +1834,11 @@ class _MonitorScreenState extends State<MonitorScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                LText(
                   type,
                   style: TextStyle(fontWeight: FontWeight.bold, color: color),
                 ),
-                Text(description, style: const TextStyle(fontSize: 12)),
+                LText(description, style: const TextStyle(fontSize: 12)),
               ],
             ),
           ),
@@ -1848,7 +1888,7 @@ class _MonitorScreenState extends State<MonitorScreen>
                 ),
               ),
               const SizedBox(width: 12),
-              const Text(
+              const LText(
                 'Error Statistics',
                 style: TextStyle(color: AppTheme.textPrimary),
               ),
@@ -1885,7 +1925,7 @@ class _MonitorScreenState extends State<MonitorScreen>
                   ),
                   child: Column(
                     children: [
-                      Text(
+                      LText(
                         'Overall Status: ${criticalRate ? "CRITICAL" : "NORMAL"}',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
@@ -1896,15 +1936,15 @@ class _MonitorScreenState extends State<MonitorScreen>
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text(
+                      LText(
                         'Total Frames: $_totalFrames',
                         style: const TextStyle(color: AppTheme.textPrimary),
                       ),
-                      Text(
+                      LText(
                         'Total Errors: $_errorFrames',
                         style: const TextStyle(color: AppTheme.textSecondary),
                       ),
-                      Text(
+                      LText(
                         'Error Rate: ${_errorRate.toStringAsFixed(1)}%',
                         style: const TextStyle(color: AppTheme.textSecondary),
                       ),
@@ -1914,7 +1954,7 @@ class _MonitorScreenState extends State<MonitorScreen>
                 const SizedBox(height: 16),
 
                 // Error breakdown
-                const Text(
+                const LText(
                   'Error Breakdown:',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
@@ -1936,7 +1976,7 @@ class _MonitorScreenState extends State<MonitorScreen>
 
                 if (recommendations.isNotEmpty) ...[
                   const SizedBox(height: 16),
-                  const Text(
+                  const LText(
                     'Recommendations:',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
@@ -1956,7 +1996,7 @@ class _MonitorScreenState extends State<MonitorScreen>
                           ),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: Text(
+                            child: LText(
                               rec,
                               style: const TextStyle(fontSize: 12),
                             ),
@@ -1972,7 +2012,7 @@ class _MonitorScreenState extends State<MonitorScreen>
           actions: [
             AnimatedButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Close'),
+              child: const LText('Close'),
             ),
           ],
         );
@@ -2003,12 +2043,12 @@ class _MonitorScreenState extends State<MonitorScreen>
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: LText(
               _getErrorTypeName(type),
               style: const TextStyle(fontSize: 12),
             ),
           ),
-          Text(
+          LText(
             '$count (${rate.toStringAsFixed(1)}%)',
             style: TextStyle(
               fontSize: 12,
@@ -2087,6 +2127,7 @@ class _MonitorScreenState extends State<MonitorScreen>
 
   /// Build live error rate chart
   Widget _buildErrorRateChart() {
+    if (_isHardware) return _buildBusErrorChart();
     if (_errorRateHistory.isEmpty) {
       return Center(
         child: Column(
@@ -2094,14 +2135,14 @@ class _MonitorScreenState extends State<MonitorScreen>
           children: [
             Icon(Icons.trending_up, color: AppTheme.primaryAmber, size: 32),
             const SizedBox(height: 8),
-            const Text(
+            const LText(
               'Error Rate Chart',
               style: TextStyle(
                 color: AppTheme.textPrimary,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const Text(
+            const LText(
               'Waiting for data...',
               style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
             ),
@@ -2129,7 +2170,7 @@ class _MonitorScreenState extends State<MonitorScreen>
             ),
             const SizedBox(width: 12),
             const Expanded(
-              child: Text(
+              child: LText(
                 'Live Error Rate (%)',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
@@ -2155,7 +2196,7 @@ class _MonitorScreenState extends State<MonitorScreen>
                   width: 1,
                 ),
               ),
-              child: Text(
+              child: LText(
                 'Current: ${_errorRate.toStringAsFixed(1)}%',
                 style: TextStyle(
                   fontSize: 11,
@@ -2180,8 +2221,116 @@ class _MonitorScreenState extends State<MonitorScreen>
             ),
             child: CustomPaint(
               painter: ErrorRateChartPainter(
-                data: _errorRateHistory,
+                data: List<double>.of(_errorRateHistory),
                 maxValue: 100.0,
+              ),
+              child: Container(),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Hardware mode chart: cumulative TWAI bus errors (buserr) per telemetry
+  /// packet (~1 s). The line rises only when the bus reports new errors.
+  Widget _buildBusErrorChart() {
+    if (_busErrorHistory.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.trending_up, color: AppTheme.primaryAmber, size: 32),
+            const SizedBox(height: 8),
+            const LText(
+              'Bus errors (buserr), cumulative',
+              style: TextStyle(
+                color: AppTheme.textPrimary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const LText(
+              'Waiting for data...',
+              style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final growing = _lastBusErrorDelta > 0;
+    final accent = growing ? AppTheme.accentRed : AppTheme.accentGreen;
+    var top = 0.0;
+    for (final v in _busErrorHistory) {
+      if (v > top) top = v;
+    }
+    final maxValue = top < 10 ? 10.0 : top * 1.15;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                gradient: AppTheme.primaryGradient,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.trending_up,
+                size: 16,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: LText(
+                '${tr('Bus errors (buserr), cumulative')}: ${ErrorRateChartPainter.compact(_busErrorsTotal.toDouble())}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textPrimary,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: accent, width: 1),
+              ),
+              child: LText(
+                growing
+                    ? '+${ErrorRateChartPainter.compact(_lastBusErrorDelta.toDouble())} ${tr('in last interval')}'
+                    : tr('No new bus errors'),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: accent,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Expanded(
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(32, 8, 8, 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.grey.shade300),
+            ),
+            child: CustomPaint(
+              painter: ErrorRateChartPainter(
+                data: List<double>.of(_busErrorHistory),
+                maxValue: maxValue,
+                suffix: '',
+                lineColor: accent,
               ),
               child: Container(),
             ),
@@ -2197,7 +2346,28 @@ class ErrorRateChartPainter extends CustomPainter {
   final List<double> data;
   final double maxValue;
 
-  ErrorRateChartPainter({required this.data, required this.maxValue});
+  /// Unit shown after values ('%' for error rate, '' for counts).
+  final String suffix;
+
+  /// Fixed line colour; when null the colour follows the error-rate level.
+  final Color? lineColor;
+
+  ErrorRateChartPainter({
+    required this.data,
+    required this.maxValue,
+    this.suffix = '%',
+    this.lineColor,
+  });
+
+  /// Short number format for counts: 950, 12.4k, 1.76M.
+  static String compact(double v) {
+    if (v >= 1000000) return '${(v / 1000000).toStringAsFixed(2)}M';
+    if (v >= 10000) return '${(v / 1000).toStringAsFixed(1)}k';
+    return v.toStringAsFixed(0);
+  }
+
+  String _label(double v) =>
+      suffix == '%' ? '${v.toStringAsFixed(1)}%' : compact(v);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -2215,7 +2385,7 @@ class ErrorRateChartPainter extends CustomPainter {
     // Calculate points
     final points = <Offset>[];
     for (int i = 0; i < data.length; i++) {
-      final x = (i / (data.length - 1)) * size.width;
+      final x = data.length == 1 ? size.width : (i / (data.length - 1)) * size.width;
       final y = size.height - (data[i] / maxValue) * size.height;
       points.add(Offset(x, y));
     }
@@ -2283,7 +2453,7 @@ class ErrorRateChartPainter extends CustomPainter {
       // Draw value text
       final textPainter = TextPainter(
         text: TextSpan(
-          text: '${data.last.toStringAsFixed(1)}%',
+          text: _label(data.last),
           style: TextStyle(
             color: _getColorForValue(data.last),
             fontSize: 10,
@@ -2316,7 +2486,7 @@ class ErrorRateChartPainter extends CustomPainter {
       final percentage = (1 - i / 4) * maxValue;
       final textPainter = TextPainter(
         text: TextSpan(
-          text: '${percentage.toInt()}%',
+          text: suffix == '%' ? '${percentage.toInt()}%' : compact(percentage),
           style: TextStyle(color: Colors.grey.shade600, fontSize: 8),
         ),
         textDirection: TextDirection.ltr,
@@ -2333,6 +2503,7 @@ class ErrorRateChartPainter extends CustomPainter {
   }
 
   Color _getColorForValue(double value) {
+    if (lineColor != null) return lineColor!;
     if (value > 20) return Colors.red.shade700;
     if (value > 15) return Colors.red;
     if (value > 10) return Colors.orange;
@@ -2342,6 +2513,6 @@ class ErrorRateChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(ErrorRateChartPainter oldDelegate) {
-    return oldDelegate.data != data;
+    return true;
   }
 }

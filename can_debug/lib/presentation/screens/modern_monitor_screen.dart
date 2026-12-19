@@ -9,6 +9,7 @@ import '../widgets/professional_charts.dart';
 import '../widgets/can_network_topology.dart';
 import '../../domain/models/can_frame.dart';
 import '../../domain/detection/can_error_checker.dart';
+import '../../core/l10n.dart';
 
 /// Модернізований Monitor Screen з BLoC архітектурою та професійними charts
 class ModernMonitorScreen extends StatelessWidget {
@@ -50,7 +51,7 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('CAN Bus Monitor'),
+        title: const LText('CAN Bus Monitor'),
         elevation: 0,
         backgroundColor: Theme.of(context).primaryColor,
         foregroundColor: Colors.white,
@@ -76,7 +77,7 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
               context.read<CanFrameBloc>().add(const ResetMonitoring());
             },
             icon: const Icon(Icons.refresh),
-            tooltip: 'Reset',
+            tooltip: tr('Reset'),
           ),
           PopupMenuButton<String>(
             onSelected: (value) {
@@ -99,7 +100,7 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
                   children: [
                     Icon(Icons.download),
                     SizedBox(width: 8),
-                    Text('Export JSON'),
+                    LText('Export JSON'),
                   ],
                 ),
               ),
@@ -109,7 +110,7 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
                   children: [
                     Icon(Icons.table_chart),
                     SizedBox(width: 8),
-                    Text('Export CSV'),
+                    LText('Export CSV'),
                   ],
                 ),
               ),
@@ -120,7 +121,7 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
                   children: [
                     Icon(Icons.settings),
                     SizedBox(width: 8),
-                    Text('Settings'),
+                    LText('Settings'),
                   ],
                 ),
               ),
@@ -133,9 +134,9 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white70,
           tabs: const [
-            Tab(icon: Icon(Icons.monitor), text: 'Live Monitor'),
-            Tab(icon: Icon(Icons.analytics), text: 'Analytics'),
-            Tab(icon: Icon(Icons.hub), text: 'Network'),
+            Tab(icon: Icon(Icons.monitor), child: LText('Live Monitor')),
+            Tab(icon: Icon(Icons.analytics), child: LText('Analytics')),
+            Tab(icon: Icon(Icons.hub), child: LText('Network')),
           ],
         ),
       ),
@@ -144,14 +145,14 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
           if (state is CanFrameError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(state.message),
+                content: LText(state.message),
                 backgroundColor: Colors.red,
               ),
             );
           } else if (state is CanFrameExported) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(
+                content: LText(
                   'Exported ${state.recordsExported} records to ${state.format.toUpperCase()}',
                 ),
                 backgroundColor: Colors.green,
@@ -231,7 +232,7 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
 
         if (!hasData) {
           return const Center(
-            child: Text(
+            child: LText(
               'No analytics available. Start monitoring to gather data.',
               style: TextStyle(color: Colors.grey),
             ),
@@ -305,7 +306,7 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
           Icon(Icons.hub, color: Colors.blue.shade200, size: 20),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: LText(
               'Live CAN topology: dynamic ECU/activity discovery based on recent frames',
               style: const TextStyle(color: Colors.white70, fontSize: 12),
               maxLines: 2,
@@ -329,7 +330,7 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: color.withOpacity(0.4)),
       ),
-      child: Text(
+      child: LText(
         text,
         style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.bold),
       ),
@@ -344,7 +345,7 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
         color: Colors.blueGrey.shade900,
         border: const Border(top: BorderSide(color: Colors.black26)),
       ),
-      child: const Text(
+      child: const LText(
         'Network tab demo: visualizes a simplified CAN bus topology.\n'
         '• Central "CAN Bus" hub connects predefined ECUs (Engine, ABS, Airbag, BCM, Cluster).\n'
         '• Active nodes pulse green based on IDs in the latest frames (last 50).\n'
@@ -421,11 +422,11 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
       ),
       child: const Row(
         children: [
-          Expanded(flex: 2, child: Text('ID', style: TextStyle(fontWeight: FontWeight.bold))),
-          Expanded(flex: 1, child: Text('DLC', style: TextStyle(fontWeight: FontWeight.bold))),
-          Expanded(flex: 3, child: Text('Data', style: TextStyle(fontWeight: FontWeight.bold))),
-          Expanded(flex: 2, child: Text('Time', style: TextStyle(fontWeight: FontWeight.bold))),
-          Expanded(flex: 1, child: Text('Status', style: TextStyle(fontWeight: FontWeight.bold))),
+          Expanded(flex: 2, child: LText('ID', style: TextStyle(fontWeight: FontWeight.bold))),
+          Expanded(flex: 1, child: LText('DLC', style: TextStyle(fontWeight: FontWeight.bold))),
+          Expanded(flex: 3, child: LText('Data', style: TextStyle(fontWeight: FontWeight.bold))),
+          Expanded(flex: 2, child: LText('Time', style: TextStyle(fontWeight: FontWeight.bold))),
+          Expanded(flex: 1, child: LText('Status', style: TextStyle(fontWeight: FontWeight.bold))),
         ],
       ),
     );
@@ -434,7 +435,7 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
   Widget _buildFrameList(CanFrameState state) {
     if (state is CanFrameInitial) {
       return const Center(
-        child: Text(
+        child: LText(
           'Start monitoring to see CAN frames',
           style: TextStyle(color: Colors.grey),
         ),
@@ -449,7 +450,7 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
 
     if (recentFrames.isEmpty) {
       return const Center(
-        child: Text(
+        child: LText(
           'No frames received yet',
           style: TextStyle(color: Colors.grey),
         ),
@@ -482,7 +483,7 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
           children: [
             Expanded(
               flex: 2,
-              child: Text(
+              child: LText(
                 '0x${frame.id.toRadixString(16).toUpperCase()}',
                 style: TextStyle(
                   fontFamily: 'monospace',
@@ -492,11 +493,11 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
             ),
             Expanded(
               flex: 1,
-              child: Text('${frame.dlc}'),
+              child: LText('${frame.dlc}'),
             ),
             Expanded(
               flex: 3,
-              child: Text(
+              child: LText(
                 frame.dataHex,
                 style: const TextStyle(fontFamily: 'monospace'),
                 overflow: TextOverflow.ellipsis,
@@ -504,7 +505,7 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
             ),
             Expanded(
               flex: 2,
-              child: Text(
+              child: LText(
                 frame.timeFormatted,
                 style: const TextStyle(fontFamily: 'monospace'),
               ),
@@ -517,7 +518,7 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
                   color: hasErrors ? Colors.red : Colors.green,
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: Text(
+                child: LText(
                   frame.status,
                   style: const TextStyle(
                     color: Colors.white,
@@ -551,7 +552,7 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            LText(
               isLive ? 'Live Performance Metrics' : 'Snapshot Metrics (Paused)',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
@@ -568,7 +569,7 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
             ),
             if (lastFrame != null) ...[
               const SizedBox(height: 12),
-              Text('Last Frame: ${lastFrame.toIso8601String()}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+              LText('Last Frame: ${lastFrame.toIso8601String()}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
             ],
           ],
         ),
@@ -583,19 +584,19 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Detailed Statistics', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            LText('Detailed Statistics', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
             ...errorStats.entries.where((e) => e.value > 0).map((e) => Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(_getErrorTypeName(e.key)),
-                      Text('${e.value}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                      LText(_getErrorTypeName(e.key)),
+                      LText('${e.value}', style: const TextStyle(fontWeight: FontWeight.bold)),
                     ],
                   ),
                 )),
-            if (errorStats.values.every((v) => v == 0)) const Text('No errors detected', style: TextStyle(color: Colors.grey)),
+            if (errorStats.values.every((v) => v == 0)) const LText('No errors detected', style: TextStyle(color: Colors.grey)),
           ],
         ),
       ),
@@ -617,7 +618,7 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
               color: isLive ? Colors.green : Colors.amber),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
+            child: LText(
               isLive
                   ? 'Live monitoring in progress — analytics updating in real time.'
                   : 'Monitoring paused — showing snapshot analytics at the moment of stop.',
@@ -639,14 +640,14 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
       children: [
         Icon(icon, color: Colors.blue, size: 32),
         const SizedBox(height: 8),
-        Text(
+        LText(
           value,
           style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
         ),
-        Text(
+        LText(
           title,
           style: const TextStyle(
             color: Colors.grey,
@@ -665,33 +666,33 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Frame Details - ID: 0x${frame.id.toRadixString(16).toUpperCase()}'),
+        title: LText('Frame Details - ID: 0x${frame.id.toRadixString(16).toUpperCase()}'),
         content: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('DLC: ${frame.dlc}'),
-              Text('Data: ${frame.dataHex}'),
-              Text('CRC: 0x${frame.crc.toRadixString(16).toUpperCase()}'),
-              Text('Timestamp: ${frame.timeFormatted}'),
+              LText('DLC: ${frame.dlc}'),
+              LText('Data: ${frame.dataHex}'),
+              LText('CRC: 0x${frame.crc.toRadixString(16).toUpperCase()}'),
+              LText('Timestamp: ${frame.timeFormatted}'),
               const SizedBox(height: 16),
-              const Text('Detected Errors:', style: TextStyle(fontWeight: FontWeight.bold)),
+              const LText('Detected Errors:', style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               
               if (errors.isEmpty)
-                const Text('No errors detected', style: TextStyle(color: Colors.green))
+                const LText('No errors detected', style: TextStyle(color: Colors.green))
               else
                 ...errors.map((error) => Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      LText(
                         _getErrorTypeName(error.type),
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      Text(
+                      LText(
                         error.description,
                         style: const TextStyle(fontSize: 12),
                       ),
@@ -704,7 +705,7 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close'),
+            child: const LText('Close'),
           ),
         ],
       ),
@@ -715,17 +716,17 @@ class _MonitorScreenViewState extends State<_MonitorScreenView>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Settings'),
+        title: const LText('Settings'),
         content: const Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Settings panel coming soon...'),
+            LText('Settings panel coming soon...'),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close'),
+            child: const LText('Close'),
           ),
         ],
       ),
@@ -781,7 +782,7 @@ class _StatCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(
+          LText(
             value,
             style: const TextStyle(
               fontSize: 18,
@@ -790,7 +791,7 @@ class _StatCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          LText(
             title,
             style: const TextStyle(
               fontSize: 12,

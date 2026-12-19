@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'core/dependency_injection.dart';
 import 'core/theme.dart';
+import 'core/l10n.dart';
 import 'core/export_recovery_notice.dart';
 import 'domain/services/can_session_service.dart';
 import 'domain/services/auth_session_service.dart';
@@ -23,6 +24,8 @@ void main() async {
   await CanSessionService.instance.initialize();
   // Initialize auth session
   await AuthSessionService.instance.initialize();
+  // Restore the saved UI language (EN/UA)
+  await AppLang.load();
 
   runApp(const MyApp());
 }

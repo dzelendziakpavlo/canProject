@@ -5,6 +5,7 @@ import '../repositories/auth_repository.dart';
 import '../core/theme.dart';
 import '../presentation/widgets/animated_widgets.dart';
 import '../domain/services/auth_session_service.dart';
+import '../core/l10n.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -32,7 +33,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (username.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter username and password')),
+        const SnackBar(content: LText('Please enter username and password')),
       );
       return;
     }
@@ -45,11 +46,11 @@ class _LoginScreenState extends State<LoginScreen> {
       Navigator.pushReplacementNamed(context, '/dashboard', arguments: user.username);
     } on AuthException catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message)),
+        SnackBar(content: LText(e.message)),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Login failed. Please try again.')),
+        const SnackBar(content: LText('Login failed. Please try again.')),
       );
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -89,7 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ).animate().scale(duration: 600.ms, curve: Curves.elasticOut),
                       const SizedBox(height: 24),
-                      Text(
+                      LText(
                         'Welcome Back',
                         style: theme.textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.bold,
@@ -98,7 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         textAlign: TextAlign.center,
                       ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.3, end: 0),
                       const SizedBox(height: 8),
-                      Text(
+                      LText(
                         'Sign in to your automotive dashboard',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurface.withOpacity(0.7),
@@ -110,7 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         controller: _usernameController,
                         textInputAction: TextInputAction.next,
                         decoration: InputDecoration(
-                          labelText: 'Username',
+                          labelText: tr('Username'),
                           prefixIcon: Icon(
                             Icons.person_outline,
                             color: theme.colorScheme.primary,
@@ -128,7 +129,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         obscureText: _obscure,
                         onSubmitted: (_) => _login(),
                         decoration: InputDecoration(
-                          labelText: 'Password',
+                          labelText: tr('Password'),
                           prefixIcon: Icon(
                             Icons.lock_outline,
                             color: theme.colorScheme.primary,
@@ -167,7 +168,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                     ),
                                     const SizedBox(width: 12),
-                                    const Text('Signing in...'),
+                                    const LText('Signing in...'),
                                   ],
                                 )
                               : Row(
@@ -175,7 +176,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   children: [
                                     const Icon(Icons.login),
                                     const SizedBox(width: 8),
-                                    const Text('Sign In'),
+                                    const LText('Sign In'),
                                   ],
                                 ),
                         ),
@@ -190,7 +191,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: TextButton.styleFrom(
                           foregroundColor: theme.colorScheme.primary,
                         ),
-                        child: const Text("Don't have an account? Sign up"),
+                        child: const LText("Don't have an account? Sign up"),
                       ).animate().fadeIn(delay: 1200.ms),
                     ],
                   ),
