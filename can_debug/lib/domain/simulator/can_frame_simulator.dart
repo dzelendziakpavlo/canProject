@@ -89,7 +89,6 @@ class CanFrameSimulator implements CanFrameSource {
     _frameController.add(frame);
   }
 
-  /// Create a random CAN frame
   CanFrame _createRandomFrame() {
     final useExtendedId = _random.nextBool();
     final id = useExtendedId
@@ -121,7 +120,6 @@ class CanFrameSimulator implements CanFrameSource {
     );
   }
 
-  /// Generate a frame with specific parameters (for testing)
   void generateCustomFrame({
     int? id,
     int? dlc,

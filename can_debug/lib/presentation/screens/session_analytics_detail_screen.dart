@@ -8,7 +8,6 @@ import 'package:intl/intl.dart';
 import 'dart:convert';
 import 'package:file_selector/file_selector.dart';
 import '../../core/theme.dart';
-import '../../domain/models/can_frame.dart';
 import '../../domain/detection/can_error_checker.dart';
 import '../../domain/models/can_session.dart';
 import '../../domain/models/can_session_event.dart';
@@ -18,6 +17,7 @@ import '../../domain/services/session_comparison.dart';
 import '../../domain/services/session_analytics.dart';
 import '../widgets/session_analytics_widgets.dart';
 import '../widgets/professional_charts.dart';
+import '../widgets/hardware_session_analytics.dart';
 import 'replay_screen.dart';
 
 class SessionAnalyticsDetailScreen extends StatefulWidget {
@@ -96,64 +96,20 @@ class _SessionAnalyticsDetailScreenState
   }
 
   void _applyFilters() {
-    final session = _session;
-    List<CanFrame> frames = session.frames;
-
-    if (_timeRange != null) {
-      frames = frames
-          .where(
-            (f) =>
-                !f.timestamp.isBefore(_timeRange!.start) &&
-                !f.timestamp.isAfter(_timeRange!.end),
-          )
-          .toList();
-    }
-
-    if (_idMin != null) {
-      frames = frames.where((f) => f.id >= _idMin!).toList();
-    }
-    if (_idMax != null) {
-      frames = frames.where((f) => f.id <= _idMax!).toList();
-    }
-
-    // Filter by error types and severity
-    frames = frames.where((f) {
-      final errors = recordedFrameErrors(f);
-      if (_selectedErrorTypes.isNotEmpty) {
-        if (errors.every((e) => !_selectedErrorTypes.contains(e.type))) {
-          return false;
-        }
-      }
-      if (_minSeverity > 1) {
-        // Keep only frames that have at least one error meeting severity
-        if (errors.where((e) => e.severity >= _minSeverity).isEmpty) {
-          return false;
-        }
-      }
-      return true;
-    }).toList();
-
-    final totalFrames = frames.length;
-    final errorFrames = frames
-        .where((f) => recordedFrameErrors(f).isNotEmpty)
-        .length;
-    final errorRate = totalFrames == 0
-        ? 0.0
-        : (errorFrames / totalFrames) * 100.0;
-
-    final filteredSession = session.updateWith(
-      frames: frames,
-      totalFrames: totalFrames,
-      errorFrames: errorFrames,
-      errorRate: errorRate,
-    );
-
     setState(() {
-      _exportSession = filteredSession;
-      _summary = CanSessionService.instance.buildSessionSummary(
-        filteredSession,
+      _data = _builder.build(
+        _session,
+        filter: SessionAnalyticsFilter(
+          start: _timeRange?.start,
+          end: _timeRange?.end,
+          idMin: _idMin,
+          idMax: _idMax,
+          errorTypes: _selectedErrorTypes,
+          minSeverity: _minSeverity,
+        ),
       );
-      _data = _builder.build(filteredSession);
+      _exportSession = _data.session;
+      _summary = CanSessionService.instance.buildSessionSummary(_exportSession);
     });
   }
 
@@ -210,7 +166,6 @@ class _SessionAnalyticsDetailScreenState
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
     if (_loading || _loadError != null) {
@@ -247,7 +202,7 @@ class _SessionAnalyticsDetailScreenState
             Text(
               'Session ${session.id} ? ${session.startTime.toIso8601String()} ? '
               '${session.endTime?.toIso8601String() ?? 'ongoing'}\n'
-              'Charts use stored frame evidence only. TWAI counters describe the receiver and have no CAN ID or protocol error subtype. '
+              'Hardware charts use stored TWAI telemetry and diagnostic events. Frame charts use stored frame evidence only. '
               'Legacy snapshots may contain only the last 100 frames or synthetic telemetry markers; missing history cannot be recovered.\n'
               'Stored frame classifications: ${_originDescription()}\n'
               'CSV/JSON export includes all persisted records, regardless of chart filters. '
@@ -264,40 +219,54 @@ class _SessionAnalyticsDetailScreenState
             ],
             const SizedBox(height: 12),
 
-            // Row 1: Pie + Error Over Time
-            _TwoColumns(
-              left: ErrorTypeDistributionChart(
-                errorStats: _data.errorStats,
-                height: 150,
-                onSliceTap: (type) => showErrorTypeDetailsSheet(
-                  context,
-                  _session,
-                  type,
-                  builder: _builder,
+            if (_data.hardware != null) ...[
+              HardwareSessionAnalyticsPanel(data: _data.hardware!),
+              const SizedBox(height: 16),
+            ],
+            if (_data.hardware == null ||
+                _data.errorStats.values.any((n) => n > 0)) ...[
+              if (_data.hardware != null)
+                const Text(
+                  'Stored frame classifications (separate from controller telemetry)',
                 ),
+              // Row 1: Pie + Error Over Time
+              _TwoColumns(
+                left: ErrorTypeDistributionChart(
+                  errorStats: _data.errorStats,
+                  height: 150,
+                  onSliceTap: (type) => showErrorTypeDetailsSheet(
+                    context,
+                    _exportSession,
+                    type,
+                    builder: _builder,
+                  ),
+                ),
+                right: ErrorOverTimeChart(points: _data.errorsOverTime),
               ),
-              right: ErrorOverTimeChart(points: _data.errorsOverTime),
-            ),
 
-            const SizedBox(height: 12),
+              const SizedBox(height: 12),
 
-            // Row 2: Bit Error Ratio + Errors per ID
-            _TwoColumns(
-              left: BitErrorRatioChart(points: _data.bitErrorRatioOverTime),
-              right: ErrorsPerIdBarChart(stats: _data.errorsPerId),
-            ),
+              // Row 2: Bit Error Ratio + Errors per ID
+              _TwoColumns(
+                left: BitErrorRatioChart(points: _data.bitErrorRatioOverTime),
+                right: ErrorsPerIdBarChart(stats: _data.errorsPerId),
+              ),
 
-            const SizedBox(height: 12),
-            ErrorHeatmap(data: _data.heatmap),
-
+              const SizedBox(height: 12),
+              ErrorHeatmap(data: _data.heatmap),
+            ],
             const SizedBox(height: 16),
-            _buildRecommendations(),
+            if (_data.hardware == null ||
+                _data.errorStats.values.any((n) => n > 0))
+              _buildRecommendations(),
 
             const SizedBox(height: 16),
             _buildDiagnosticEvents(),
 
             const SizedBox(height: 16),
-            _buildErrorTypeActions(),
+            if (_data.hardware == null ||
+                _data.errorStats.values.any((n) => n > 0))
+              _buildErrorTypeActions(),
           ],
         ),
       ),
@@ -377,12 +346,14 @@ class _SessionAnalyticsDetailScreenState
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: _getSeverityColor(summary.severity).withOpacity(0.1),
+                    color: _getSeverityColor(
+                      summary.severity,
+                    ).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: _getSeverityColor(
                         summary.severity,
-                      ).withOpacity(0.3),
+                      ).withValues(alpha: 0.3),
                     ),
                   ),
                   child: Text(
@@ -726,6 +697,7 @@ class _SessionAnalyticsDetailScreenState
           }
         }
       }
+      if (!mounted) return;
       if (importedCount > 0) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Imported $importedCount session(s)')),
@@ -738,6 +710,7 @@ class _SessionAnalyticsDetailScreenState
         );
       }
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Import failed: $e')));
@@ -748,13 +721,16 @@ class _SessionAnalyticsDetailScreenState
     if (_compareData == null) return const SizedBox.shrink();
     final base = _data;
     final other = _compareData!;
-    final comparison = _comparisonBuilder.build(_session, _compareSession!);
+    final comparison = _comparisonBuilder.build(
+      _exportSession,
+      _compareSession!,
+    );
     final thisSummary = comparison.thisSummary;
     final otherSummary = comparison.otherSummary;
 
     // compute simple deltas on main counts (used in rows below if needed)
 
-    Widget _metricRow(String label, String a, String b) {
+    Widget metricRow(String label, String a, String b) {
       final ad = double.tryParse(a.replaceAll('%', '')) ?? 0.0;
       final bd = double.tryParse(b.replaceAll('%', '')) ?? 0.0;
       final delta = bd - ad;
@@ -818,31 +794,31 @@ class _SessionAnalyticsDetailScreenState
             ],
           ),
           const Divider(),
-          _metricRow(
+          metricRow(
             'Total frames',
             '${thisSummary.totalFrames}',
             '${otherSummary.totalFrames}',
           ),
           const SizedBox(height: 6),
-          _metricRow(
+          metricRow(
             'Error frames',
             '${thisSummary.errorFrames}',
             '${otherSummary.errorFrames}',
           ),
           const SizedBox(height: 6),
-          _metricRow(
+          metricRow(
             'Error rate',
             '${thisSummary.errorRate.toStringAsFixed(2)}%',
             '${otherSummary.errorRate.toStringAsFixed(2)}%',
           ),
           const SizedBox(height: 6),
-          _metricRow(
+          metricRow(
             'Health score',
             '${thisSummary.healthScore}',
             '${otherSummary.healthScore}',
           ),
           const SizedBox(height: 6),
-          _metricRow(
+          metricRow(
             'Reconnects',
             '${thisSummary.reconnectCount}',
             '${otherSummary.reconnectCount}',
@@ -974,7 +950,7 @@ class _SessionAnalyticsDetailScreenState
 
   Widget _buildDiagnosticEvents() {
     final events =
-        _session.events
+        _exportSession.events
             .where((event) => event.type == CanSessionEventType.diagnostic)
             .toList()
           ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
@@ -1095,7 +1071,7 @@ class _SessionAnalyticsDetailScreenState
         return GestureDetector(
           onTap: () => showErrorTypeDetailsSheet(
             context,
-            _session,
+            _exportSession,
             e.key,
             builder: _builder,
           ),
@@ -1328,7 +1304,7 @@ class _FilterDialogState extends State<_FilterDialog> {
       backgroundColor: AppTheme.darkSurface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: AppTheme.primaryOrange.withOpacity(0.3)),
+        side: BorderSide(color: AppTheme.primaryOrange.withValues(alpha: 0.3)),
       ),
       title: const Text(
         'Filters',
@@ -1345,20 +1321,33 @@ class _FilterDialogState extends State<_FilterDialog> {
             const SizedBox(height: 8),
             Row(
               children: [
-                ElevatedButton(
-                  onPressed: () async {
-                    final picked = await showDateRangePicker(
-                      context: context,
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime.now(),
-                      initialDateRange: _range,
-                    );
-                    if (picked != null) setState(() => _range = picked);
-                  },
-                  child: Text(
-                    _range == null
-                        ? 'Select range'
-                        : '${_range!.start.toLocal()} - ${_range!.end.toLocal()}',
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      final picked = await showDateRangePicker(
+                        context: context,
+                        firstDate: DateTime(2000),
+                        lastDate: DateTime.now(),
+                        initialDateRange: _range,
+                      );
+                      if (picked != null) {
+                        setState(
+                          () => _range = DateTimeRange(
+                            start: picked.start,
+                            end: DateTime(
+                              picked.end.year,
+                              picked.end.month,
+                              picked.end.day + 1,
+                            ).subtract(const Duration(microseconds: 1)),
+                          ),
+                        );
+                      }
+                    },
+                    child: Text(
+                      _range == null
+                          ? 'Select range'
+                          : '${DateFormat('yyyy-MM-dd').format(_range!.start)} ? ${DateFormat('yyyy-MM-dd').format(_range!.end)}',
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),

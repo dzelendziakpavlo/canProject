@@ -17,9 +17,6 @@ abstract class CanFrameSource {
   Stream<CanFrame> get frameStream;
   Stream<SourceState> get stateStream;
 
-  /// Optional TWAI hardware stats stream.
-  /// Non-null only for hardware sources (BleCanSource).
-  /// Simulator returns null.
   Stream<CanStats>? get statsStream => null;
 
   String get name;
